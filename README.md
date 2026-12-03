@@ -1,5 +1,7 @@
 # tk27_navigation
 
+English · [简体中文](README.zh-CN.md)
+
 A Tinker mapping and navigation workspace for Ubuntu 22.04 and ROS 2 Humble. The SLAM stack uses raw MID360 point clouds and IMU data with FAST-LIO2 or KISS-ICP. Nav2 supports online mapping, saved-map localization, and mapless navigation with DWB, MPPI, and the existing behavior trees.
 
 [Build and configure](#build-and-configure) · [Run the stack](#online-mapping-and-navigation) · [ROS 2 node communication](#ros-2-node-communication) · [Save and resume maps](#save-resume-and-map-studio)
