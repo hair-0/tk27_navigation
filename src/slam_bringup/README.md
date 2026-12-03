@@ -1,178 +1,125 @@
 # slam_bringup
 
-独立的 ROS 2 Humble 建图编排包，不依赖 navigation_bringup/navigation_config。
-各入口可分别启动：
+This ROS 2 Humble mapping package does not depend on `navigation_bringup` or `navigation_config`. Each launch file can run on its own.
 
-- `mapping.launch.py`：只启动 slam_toolbox，外部提供 scan 和基座 TF。
-- `odometry.launch.py`：启动一种里程计算法和基座适配节点。
-- `scan.launch.py`：裁剪车体点，将算法去畸变点云转换为基座坐标系的 LaserScan。
-- `slam.launch.py`：组合上述三层，完成建图链路编排。
-- `mid360.launch.py`：启动外部 Livox 驱动的 MID360 节点，提供原始传感器消息。
-- `rviz.launch.py`：在独立终端查看栅格图、LaserScan 和 TF。
+- `mapping.launch.py` starts only SLAM Toolbox with externally supplied scan and base TF.
+- `odometry.launch.py` starts one odometry backend and the base odometry adapter.
+- `scan.launch.py` removes points inside the chassis box and converts the backend's deskewed cloud to a LaserScan in the base frame.
+- `slam.launch.py` combines odometry, scan conversion, and mapping.
+- `mid360.launch.py` launches the MID360 node from the external Livox driver.
+- `rviz.launch.py` opens a viewer for the grid, LaserScan, and TF.
 
-FAST-LIO2 和 KISS-ICP 各有独立算法包；坐标适配在 odometry_adapter 包。
-[实机验收步骤](../../docs/VALIDATION.md#实机保存与导航) · [迁移计划](../../docs/MIGRATION.md#上车前与实车验收计划)
+FAST-LIO2 and KISS-ICP are separate packages. `odometry_adapter` handles the base conversion. [Robot procedure](../../docs/VALIDATION.md#on-robot-saving-and-navigation) · [Robot acceptance plan](../../docs/MIGRATION.md#pre-deployment-and-robot-acceptance)
 
-## 构建
+## Build
 
-安装 Humble、slam_toolbox、pointcloud_to_laserscan、两套里程计后端的系统依赖和独立 Livox 驱动。
-从 `tk27_navigation` 根目录构建并加载 `install/setup.bash`。`slam_bringup` 自带配置和 RViz2 预设，
-通过 ROS 包的 share 目录加载。`mapping.launch.py` 可直接消费外部 scan 和基座 TF。
-[系统依赖](../../docs/setup.md#ubuntu-2204-系统依赖) · [标准构建](../../docs/setup.md#构建工作区)
-来源和变更记录见 [FAST_LIO_MIGRATION.md](../../docs/FAST_LIO_MIGRATION.md)、
-[cleanup.md](../../docs/cleanup.md)、
-[KISS_ICP_MIGRATION.md](../../docs/KISS_ICP_MIGRATION.md)。
+Install Humble, SLAM Toolbox, `pointcloud_to_laserscan`, both backends' system dependencies, and the independent Livox driver. Build from the `tk27_navigation` root and load `install/setup.bash`. `slam_bringup` loads its configurations and RViz2 presets from the package share directory. `mapping.launch.py` can use an external scan and base TF directly. [System dependencies](../../docs/setup.md#ubuntu-2204-system-dependencies) · [Workspace build](../../docs/setup.md#build-the-workspace)
 
-## 共用启动配置
+For provenance and changes, see [FAST-LIO migration](../../docs/FAST_LIO_MIGRATION.md), [cleanup notes](../../docs/cleanup.md), and [KISS-ICP migration](../../docs/KISS_ICP_MIGRATION.md).
 
-单车实机从项目根目录运行 `./tk lidar`、`./tk slam` 和 `./tk rviz`，各命令加载同一份 `config/robot.yaml`。
-用 `slam.backend` 选择后端，在 `slam.mount_file` 中引用 `config/local/` 内的实车标定。
-有图定位和无图导航使用 `./tk odom` 与 `./tk scan` 提供输入。下列独立入口可用于单模块调试，运行前需加载 `install/setup.bash`。
-[准备整车配置](../../docs/setup.md#整车配置) · [启动命令](../../README.md#在线建图与导航)
+## Shared launch profile
+
+On a single robot, run `./tk lidar`, `./tk slam`, and `./tk rviz` from the project root. They share `config/robot.yaml`. Select the backend with `slam.backend` and set `slam.mount_file` to the measured calibration in `config/local/`.
+
+For saved-map localization or mapless navigation, use `./tk odom` and `./tk scan` as inputs. The independent entries below help debug individual components. Source `install/setup.bash` before running them. [Robot configuration](../../docs/setup.md#robot-configuration) · [Startup commands](../../README.md#online-mapping-and-navigation)
 
 ## MID360
 
-在独立终端复用 Livox underlay 的驱动可执行文件。
+Run the Livox underlay's driver executable in a separate terminal.
 
 ```bash
 ros2 launch slam_bringup mid360.launch.py config_path:="$TK27_SLAM_ROOT/config/local/MID360_config.json"
 ```
 
-入口检查 JSON 文件，使用 `livox360` frame 按 10 Hz 发布 `/livox/lidar`，同时发布 `/livox/imu`。
-它只启动驱动节点，基座适配器负责安装 TF，scan 层负责发布 `/scan`。
-旧 `driver.launch.py` 已包含雷达、scan 与安装 TF，实机建图用独立的 MID360 入口替换这部分。
+The launch validates the JSON file and publishes `/livox/lidar` at 10 Hz in frame `livox360` along with `/livox/imu`. This entry runs only the driver node. The base adapter supplies mounting TF, and the scan layer supplies `/scan`.
 
-## 独立里程计
+The old `driver.launch.py` already included the lidar, scan conversion, and mounting TF. On the robot, use the standalone MID360 entry in place of that part of the old launch.
 
-外部驱动提供原始 Livox PointCloud2 与 IMU 后：
+## Standalone odometry
+
+After the external driver supplies raw Livox PointCloud2 and IMU messages, start one of the backends.
 
 ```bash
 ros2 launch slam_bringup odometry.launch.py
 ros2 launch slam_bringup odometry.launch.py backend:=kiss_icp
 ```
 
-入口公开 `backend`、`params_file`、`mount_file`、`namespace`、`use_sim_time`。
-backend 为 fast_lio（默认）或 kiss_icp；只启动被选中的一种算法。
-params_file 留空时分别选择 config/fast_lio.yaml 或 config/kiss_icp.yaml；
-自定义算法 YAML 和组合入口的 SLAM YAML 使用单个 `/**: ros__parameters:`，避免节点专用段覆盖启动检查。
-文件不存在或结构错误会报告。
+The entry accepts `backend`, `params_file`, `mount_file`, `namespace`, and `use_sim_time`. Only the selected backend starts. The default is `fast_lio`. Leave `params_file` empty to use `config/fast_lio.yaml` or `config/kiss_icp.yaml`. A custom algorithm YAML and the combined launch's SLAM YAML must use one `/**: ros__parameters:` block so node-specific overrides do not bypass the launch checks. Missing or malformed files are reported.
 
-默认输入 `/livox/lidar`，FAST-LIO 另外输入 `/livox/imu`。
-原始点云保留 XYZ、tag/line/timestamp 等字段。两者的默认时间为绝对纳秒，
-数据源变化必须明确修改单位和绝对/相对标志。
-FAST-LIO 原生输出 `/fast_lio/odometry`，child 为 IMU 坐标系；
-KISS 原生输出 `/kiss_icp/odometry`，child 为雷达消息坐标系。
+Both backends use `/livox/lidar`, and FAST-LIO additionally uses `/livox/imu`. Raw clouds retain XYZ, `tag`, `line`, and `timestamp`. Both defaults assume absolute nanoseconds. For a different source, set the time unit and the absolute/relative time flag explicitly.
 
-两者共用 `/odometry` 基座输出：位姿参考 odom，速度参考 base_link，
-原消息时间保持不变。适配同时转换位姿、速度及完整 6×6 协方差，
-包括旋转安装与角速度产生的速度杠杆效应。KISS 的速度由相邻位姿推算，
-协方差是配置的启发值；不能等同于经过标定的融合里程计。
+FAST-LIO publishes native odometry on `/fast_lio/odometry` with the IMU as the child frame. KISS-ICP publishes `/kiss_icp/odometry` with the incoming lidar frame as the child. The adapter publishes `/odometry` with pose in `odom`, twist in `base_link`, and the original timestamp. It transforms pose, twist, and the full 6×6 covariances, including the effects of mounting rotation and the angular velocity at an offset. KISS-ICP estimates velocity from consecutive poses and uses configurable heuristic covariances. This is not calibrated fused odometry.
 
-## 安装配置与 TF
+## Mounting configuration and TF
 
-`config/robot_mount.yaml` 是 frame ID 和基座到雷达安装关系的来源。
-默认沿用旧 driver 的 `base_link -> livox360`：平移 [0.12, 0, 0.25] m，旋转为单位四元数。
-这是历史安装基线，未重新测量。四元数顺序 x/y/z/w，矩阵为行优先。
+`config/robot_mount.yaml` defines frame IDs and the base-to-lidar mounting transform. The historical default from the old driver sets `base_link → livox360` to a translation of [0.12, 0.0, 0.25] m and an identity quaternion. It is not a new measurement. Quaternions use x/y/z/w order, and matrices use row-major order.
 
-FAST-LIO 还从所选算法 YAML 读取 LiDAR 到 IMU 的 extrinsic_T/R，计算
-`T_base_imu = T_base_lidar × inverse(T_imu_lidar)`。
-当前基线得到 IMU 相对基座平移 [0.131, 0.02329, 0.20588] m，
-基座适配和点云转换共用这组外参。标准入口固定 `mapping.extrinsic_est_en: false`，
-使 FAST-LIO 去畸变使用的 LiDAR–IMU 外参与适配器发布的静态 TF 一致。
+FAST-LIO also reads lidar-to-IMU `extrinsic_T/R` from the selected algorithm YAML and computes `T_base_imu = T_base_lidar × inverse(T_imu_lidar)`. The default places the IMU at [0.131, 0.02329, 0.20588] m relative to the base. The base adapter and scan conversion share this calibration. The standard entry fixes `mapping.extrinsic_est_en: false` so FAST-LIO deskewing uses the same lidar–IMU calibration as the static TF.
 
-标准入口关闭算法动态 TF；适配节点唯一发布 `odom -> base_link`，
-并从同一组安装参数发布 `base_link -> livox360`，FAST-LIO 模式另发布
-`base_link -> lidar_odom_base`。不要另行启动重复安装 TF 或旧里程计 TF。
-原生里程计 child frame 保留传感器语义，不只改名为 base_link。
+The standard entry disables dynamic TF from the algorithms. The adapter is the only publisher of `odom → base_link`. It also publishes `base_link → livox360` and, with FAST-LIO, `base_link → lidar_odom_base`. Do not start duplicate mounting or legacy odometry TF broadcasters. Native odometry keeps its sensor child frame rather than relabeling it as `base_link`.
 
-两套后端都会检查外部驱动或 rosbag 的雷达 frame 是否与 mount 文件中的 lidar 一致。
-例如旧 `msg_MID360_launch.py` 使用 laser/20 Hz，旧综合雷达入口使用
-livox360/10 Hz；不要假定二者相同。根据实际输入调整 mount 和 scan_time，
-只启动所需的原始驱动，不启动旧综合入口的 scan 和安装 TF。
+Both backends check the lidar message frame against the mount file. For example, the old `msg_MID360_launch.py` used `laser` at 20 Hz, while the legacy combined lidar entry used `livox360` at 10 Hz. Set the mount profile and `scan_time` for the actual input. Run the raw driver without the legacy scan converter and mounting TF.
 
-## scan 与组合建图
+## Scan conversion and combined mapping
 
 ```bash
 ros2 launch slam_bringup scan.launch.py backend:=fast_lio
 
-# 实机组合建图，选择一个后端
+# Choose one backend for mapping on the robot
 ros2 launch slam_bringup slam.launch.py backend:=fast_lio use_sim_time:=false
-# 切换到 KISS-ICP 前先停止上一轮
+# Stop the previous run before switching to KISS-ICP
 ros2 launch slam_bringup slam.launch.py backend:=kiss_icp use_sim_time:=false
 ```
 
-scan 层默认消费 `/fast_lio/cloud_registered_body` 或 `/kiss_icp/cloud`。
-这是去畸变的当前帧，时间分别是 FAST-LIO 的扫描结束时间和 KISS 的扫描中点，
-与对应里程计时间一致。配准用的稀疏关键点不作为 scan 默认输入。
-Tinker 的 `body_crop` 配置用基座坐标系的 `min` 和 `max` 定义一个闭区间盒子。
-裁剪节点按点云时间戳查 TF，剔除盒内点，向 `slam/cloud_cropped` 发布保留时间戳的基座 XYZ 点云。
-没有对应 TF、布局错误或裁剪后没有有效点的帧会跳过并记录日志，避免将空点云交给
-Humble 的扫描转换器。其他机器人可在自定义 mount 文件中省略 `body_crop`，直接让扫描
-转换器消费去畸变点云。[Humble 扫描转换器实现](https://github.com/ros-perception/pointcloud_to_laserscan/blob/humble/src/pointcloud_to_laserscan_node.cpp)
-扫描转换器的 target_frame 使用 mount 中的 base，输出相对话题 scan。
+The scan layer uses `/fast_lio/cloud_registered_body` or `/kiss_icp/cloud` by default. It takes the full deskewed current frame rather than sparse registration keypoints. The cloud timestamp matches the corresponding odometry. FAST-LIO uses the end of the scan, and KISS-ICP uses its midpoint.
 
-scan.yaml 保留旧高度区间、前向角度区间和距离基线，scan_time 为名义 10 Hz 周期。
-这些参数及车体包围盒尚待实机测量和验证。
-FAST-LIO 默认关闭累计地图发布与 PCD 保存，保留有上限的轨迹和当前帧点云。
-KISS 单独启用当前帧，关键点/局部地图诊断默认关闭。
+Tinker's `body_crop` sets an inclusive box using `min` and `max` in the base frame. The crop node looks up TF at the cloud timestamp, excludes points inside the box, and publishes XYZ points in the base frame on `slam/cloud_cropped` with the timestamp unchanged. It skips and logs frames with missing TF, invalid layout, or no valid points after cropping. Other robots can omit `body_crop` in their mount file to feed the deskewed cloud directly into the converter. The converter takes its `target_frame` from the mount file's base frame and outputs the relative topic `scan`. [Humble scan converter](https://github.com/ros-perception/pointcloud_to_laserscan/blob/humble/src/pointcloud_to_laserscan_node.cpp)
 
-组合入口公开 backend、odometry_params_file、mount_file、scan_params_file、
-slam_params_file、namespace、use_sim_time。它检查 SLAM 的 base/odom frame 与
-安装配置一致，scan_topic 为相对 scan，并检查所选算法的当前帧发布已启用。
-任一关键进程意外退出时，launch 报出进程名和退出码并以失败状态关闭整条链路。
-独立 MID360 终端使用相同的退出语义。
+`scan.yaml` retains the legacy height band, forward angular limits, and range. `scan_time` assumes a nominal 10 Hz scan period. These parameters and the crop box need robot measurements. FAST-LIO disables accumulated map publishing and PCD saving by default, while retaining a bounded trajectory and the current frame. KISS-ICP enables the separate current-frame output and leaves keypoint and local-map diagnostics off by default.
 
-纯建图入口保留：
+The combined entry accepts `backend`, `odometry_params_file`, `mount_file`, `scan_params_file`, `slam_params_file`, `namespace`, and `use_sim_time`. It checks that SLAM's base and odom frames match the mount profile, that `scan_topic` is the relative name `scan`, and that the selected backend publishes its current frame. If a critical process exits unexpectedly, the launch reports the process and exit code and shuts down the pipeline with an error. The independent MID360 launch uses the same exit handling.
+
+The mapping-only entry is still available.
 
 ```bash
 ros2 launch slam_bringup mapping.launch.py
 ```
 
-它公开 params_file、namespace、use_sim_time 和续建参数；mode 固定 mapping。
-输入 scan、odom 到 base 的 TF 及 scan frame 安装 TF，输出 map、map_metadata、map -> odom。
-SLAM 配置从旧 slam_params.yaml 的 slam_toolbox 段迁入，数值基线保持原值；
-移除旧无效 QoS 覆盖，话题改为相对名称。纯建图不订阅 Odometry 消息。
+It accepts `params_file`, `namespace`, `use_sim_time`, and the resume arguments. Its mode is fixed to mapping. It takes the scan, `odom → base_link` TF, and the scan frame's mounting transform and publishes `map`, `map_metadata`, and `map → odom`. It does not subscribe to Odometry messages. The legacy numeric settings came from the `slam_toolbox` section of `slam_params.yaml`. Inactive QoS overrides were removed and topic names made relative.
 
-## RViz2 看图与保存
+## View and save maps in RViz2
 
-启动建图后，从项目根目录运行 `./tk rviz`，并保持查看器与建图端使用同一 ROS 域。
-默认俯视图以 `map` 为固定坐标系，订阅 `map` 和 `scan`，同时显示 TF。
-晚启动时 Map 使用可靠、Transient Local 的 QoS 接收最新栅格图，LaserScan 使用 Best Effort。
+Start `./tk rviz` from the project root after mapping starts. The viewer and mapping host must use the same ROS domain. The top-down preset uses `map` as the fixed frame, displays TF, and subscribes to `map` and `scan`. The Map display uses reliable, transient-local QoS for late delivery. LaserScan uses best effort.
 
 ```bash
 ./tk rviz
 ```
 
 ```bash
-# 回放的 SLAM 在 robot1 命名空间，并使用录包 /clock 时
+# For SLAM playback in the robot1 namespace with the bag clock
 ros2 launch slam_bringup rviz.launch.py namespace:=robot1 use_sim_time:=true
 ```
 
-自定义 SLAM 话题或地图坐标系时，传入实际的 `map_topic`、`scan_topic`、`map_frame`。
-可用 `rviz_config` 指定自己的配置文件。ROS 域和 `use_sim_time` 跟建图端一致。
-检查 Map 和 Laser Scan 的状态，核对 `map → odom → base_link`，再确认墙面和扫描轮廓对齐。
-开发机曾用 45 秒房间样本回放合成地图、scan 和 TF。
-真实 Map Saver 和 Map Server 的保存重载已通过，实际窗口按
-[开发机回放样本](../../docs/VALIDATION.md#开发机回放样本) 验收。
+Pass the actual `map_topic`, `scan_topic`, and `map_frame` when using custom names, or provide your own `rviz_config`. Match the ROS domain and `use_sim_time` to the mapping host. Check the Map and Laser Scan displays, confirm `map → odom → base_link`, and compare walls against the scan.
 
-在建图主机上，用启动 SLAM Toolbox 的用户保存。示例与 Map Studio 共用地图目录，栅格用于查看和定位，位姿图用于续建。每次保存使用新名称。
+A 45-second synthetic room replay previously verified the grid, scan, and TF. Saving with Map Saver and reloading with Map Server also passed. Use the [development replay sample procedure](../../docs/VALIDATION.md#development-replay-sample) to verify the RViz2 window itself.
+
+Save on the mapping host as the user running SLAM Toolbox. The command shares its map directory with Map Studio. The grid is for viewing and localization, and the pose graph is for resuming. Pick a new name for each save.
 
 ```bash
 ./tk save tinker_loop
 ```
 
-独立入口配置了 namespace 时，直接调用 Nav2 Map Saver 和 SLAM Toolbox 序列化服务，并在地图话题和服务名前加对应前缀。
+If a standalone entry uses a namespace, call Nav2 Map Saver and the SLAM Toolbox serialization service directly with that namespace prefixed to the map topic and service name.
 
-保存后可用同一套 RViz2 视图验收栅格文件。先停掉发布 `/map` 的建图进程，再在独立终端启动 Map Server。
-以下用前面保存的 `tinker_loop.yaml`，也可替换为合成样本的 `room.yaml` 或回放时另存的栅格 YAML。
-直接运行 ROS 命令的终端先加载 `install/setup.bash`。
+To check a saved grid in the same RViz2 view, stop the mapping process that publishes `/map` and start Map Server in a separate terminal. The example uses `tinker_loop.yaml`, but a saved replay grid such as `room.yaml` also works. Source `install/setup.bash` before running native ROS commands.
 
 ```bash
 map_base="${MAP_STUDIO_MAPS_DIR:-$TK27_SLAM_ROOT/data/maps}/tinker_loop"
 ros2 run nav2_map_server map_server --ros-args -p yaml_filename:="${map_base}.yaml"
 ```
 
-在另一个终端激活 Map Server，然后打开 RViz2。只查看静态地图时可在 Displays 中取消 Laser Scan 和 TF。
+Activate Map Server in another terminal, then open RViz2. If only the static grid is needed, turn off Laser Scan and TF in Displays.
 
 ```bash
 ros2 lifecycle set /map_server configure
@@ -180,14 +127,11 @@ ros2 lifecycle set /map_server activate
 ./tk rviz
 ```
 
-## 从位姿图继续建图
+## Resume mapping from a pose graph
 
-`mapping.launch.py` 和组合 `slam.launch.py` 都接受 `pose_graph` 和 `start_pose`。
-`pose_graph` 接受保存时的文件前缀或 `.posegraph` 路径，同目录需有同名前缀的 `.data`。
-`start_pose` 是机器人基座在旧 map 中的近似 `[x, y, yaw]`，单位为米和弧度。
-使用整车配置时，可将 `config/robot.yaml` 复制为 `config/resume.yaml`，在副本中填写
-`slam.pose_graph`（例如 `../data/maps/site`）和 `slam.start_pose`，以 `config_file:=config/resume.yaml component:=slam` 启动。
-直接调试底层入口时可传入同一地图的绝对路径。
+Both `mapping.launch.py` and the combined `slam.launch.py` accept `pose_graph` and `start_pose`. Pass the saved prefix or the `.posegraph` path. The same directory must have a corresponding `.data` file with the same prefix. `start_pose` is the approximate robot base pose `[x, y, yaw]` in the old map, in meters and radians.
+
+With the robot profile, copy `config/robot.yaml` to `config/resume.yaml` and set `slam.pose_graph` (for example, `../data/maps/site`) and `slam.start_pose`. Select the profile with `config_file:=config/resume.yaml component:=slam` on the generic profile launch. When debugging the low-level entry, pass an absolute path to the same map.
 
 ```bash
 ros2 launch slam_bringup slam.launch.py \
@@ -195,21 +139,12 @@ ros2 launch slam_bringup slam.launch.py \
   'start_pose:=[1.2, -0.4, 1.57]'
 ```
 
-续建使用单个 `/**: ros__parameters:` 的 SLAM 配置。启动先检查文件对和起始位姿，
-收到本次 `slam_toolbox` 从旧图生成的有效栅格地图后才转发 scan。60 秒墙钟内未收到地图时，
-launch 报错并退出。第一帧 scan 到来后再核对 `map → base_link`，确认机器人对齐后开始扩建。
-两个参数均留空时直接进入新建图流程。[Humble 位姿图加载实现](https://github.com/SteveMacenski/slam_toolbox/blob/humble/src/slam_toolbox_common.cpp)
+Resuming uses a single `/**: ros__parameters:` block. The launch validates both archive files and the starting pose. New scans are forwarded only after the current SLAM Toolbox process publishes a valid grid from the restored map. If no map arrives within 60 seconds of wall time, launch reports an error and exits. After the first scan, check `map → base_link` and align with the old map before expanding it. Leave both arguments empty to start a new map. [Humble pose-graph loading](https://github.com/SteveMacenski/slam_toolbox/blob/humble/src/slam_toolbox_common.cpp)
 
-## namespace、回放及验证
+## Namespaces, playback, and validation
 
-namespace 影响相对输入/输出。例如 robot1 下输出 /robot1/odometry、/robot1/scan、/robot1/map。
-默认输入也变为 /robot1/livox/lidar、/robot1/livox/imu；外部驱动仍在根 namespace 时，
-在算法 YAML 中使用绝对输入名。TF 和 /clock 保留全局接口，frame ID 不自动加前缀。
-多机器人需匹配修改 mount 与 slam YAML 的 frame ID。
+Namespaces affect relative inputs and outputs. For example, `robot1` produces `/robot1/odometry`, `/robot1/scan`, and `/robot1/map`. The default inputs also become `/robot1/livox/lidar` and `/robot1/livox/imu`. If the external driver stays in the root namespace, use absolute input names in the algorithm YAML. TF and `/clock` remain global, and frame IDs are not automatically prefixed. For multiple robots, set matching, unique frame IDs in the mount and SLAM YAML files.
 
-实时 MID360 使用 `use_sim_time:=false`。开发机按需回放时，播放器发布 `/clock`，建图链和 RViz2 使用 `use_sim_time:=true`。
-时间倒退或 KISS 丢失配准时退出，
-需要重启整条链路，不支持保留原状态向过去跳转或循环播放。
+Live MID360 uses `use_sim_time:=false`. For playback, the bag publishes `/clock` and the mapping pipeline and RViz2 use `use_sim_time:=true`. A backward time jump or KISS-ICP registration loss makes the pipeline exit. Restart the entire pipeline instead of seeking backward or looping playback with state retained.
 
-单机器人 SLAM 与 Nav2 联调使用根 namespace。两套后端的回放对比及实机检查见
-[SLAM 验收流程](../../docs/VALIDATION.md#slam-迁移验收)。
+The standard single-robot SLAM and Nav2 integration uses the root namespace. See the [README communication maps](../../README.md#ros-2-node-communication) and [SLAM migration validation](../../docs/VALIDATION.md#slam-migration-validation) for the observed interfaces, both backends, and robot checks.

@@ -1,14 +1,12 @@
 # FAST-LIO in tk27_navigation
 
-当前标准入口是 `ros2 launch slam_bringup odometry.launch.py backend:=fast_lio`。
-用 MID360 原始点云和 IMU，基座位姿、速度、协方差和 TF 由 `odometry_adapter` 处理。
-Ubuntu 22.04 / ROS 2 Humble 开发环境已通过构建、CTest、合成建图和位姿图续建。
-目标机用独立 MID360 的实时点云与 IMU 复测，录包可用于同一输入的离线对比。
-[当前构建与接口](../../docs/cleanup.md#fast-lio2) · [实机验收](../../docs/VALIDATION.md#实机保存与导航)
+The standard entry is `ros2 launch slam_bringup odometry.launch.py backend:=fast_lio`. It consumes raw MID360 point clouds and IMU. `odometry_adapter` converts the pose, velocity, and covariance to the base frame and publishes the base TF.
 
-## 来源说明
+Build, CTest, synthetic mapping, and pose-graph resuming passed on Ubuntu 22.04 / ROS 2 Humble. Retest on the target computer with live point clouds and IMU from the standalone MID360 driver. For an offline comparison, replay the same bag for both backends. [Current build and interface](../../docs/cleanup.md#fast-lio2) · [Robot acceptance](../../docs/VALIDATION.md#on-robot-saving-and-navigation)
 
-下文记录原 ROS 2 wrapper 和 Tinker fork 的操作方式，可用于核对迁移来源。
+## Upstream notes
+
+The original ROS 2 wrapper and Tinker fork instructions below are kept for provenance.
 
 > ROS2 Fork repo maintainer: [Ericsiii](https://github.com/Ericsii)
 
@@ -46,7 +44,7 @@ Ubuntu 22.04 / ROS 2 Humble 开发环境已通过构建、CTest、合成建图�
 3. Parallel KD-Tree Search to decrease the computation;
 
 ## FAST-LIO 2.0 (2021-07-05 Update)
-> 上游 README 中的示意图片未随源码迁入；原始视频见 <https://youtu.be/2OvjGnxszf8>。
+> The upstream illustrations were not imported. See the [original video](https://youtu.be/2OvjGnxszf8).
 
 **Related video:**  [FAST-LIO2](https://youtu.be/2OvjGnxszf8),  [FAST-LIO1](https://youtu.be/iYCY6T79oNU)
 
@@ -64,7 +62,7 @@ Ubuntu 22.04 / ROS 2 Humble 开发环境已通过构建、CTest、合成建图�
 
 **Related papers**: 
 
-FAST-LIO2: Fast Direct LiDAR-inertial Odometry（论文 PDF 未随包迁入，见上游仓库）
+FAST-LIO2: Fast Direct LiDAR-inertial Odometry (the paper PDF was not imported. See the upstream repository.)
 
 [FAST-LIO: A Fast, Robust LiDAR-inertial Odometry Package by Tightly-Coupled Iterated Kalman Filter](https://arxiv.org/abs/2010.08196)
 

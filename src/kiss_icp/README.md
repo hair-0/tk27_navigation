@@ -1,15 +1,12 @@
 # KISS-ICP ROS 2 Wrapper
 
-在 `tk27_navigation` 中，用 `ros2 launch slam_bringup odometry.launch.py backend:=kiss_icp` 启动里程计，
-用 `ros2 launch slam_bringup slam.launch.py backend:=kiss_icp` 启动组合建图。
-构建使用随包 C++ core 和系统 Eigen3、Sophus、TBB、tsl-robin-map。
-Ubuntu 22.04 / ROS 2 Humble 开发环境已通过构建、点云输入 CTest、合成建图和位姿图续建。
-目标机用 MID360 实时点云复测，录包可用于和 FAST-LIO 做同一输入的离线对比。
-[当前构建与验证](../../docs/KISS_ICP_MIGRATION.md#验证边界) · [实机验收](../../docs/VALIDATION.md#实机保存与导航)
+In `tk27_navigation`, start odometry with `ros2 launch slam_bringup odometry.launch.py backend:=kiss_icp`. Use `ros2 launch slam_bringup slam.launch.py backend:=kiss_icp` for the combined mapping pipeline. The build uses the bundled C++ core and the system Eigen3, Sophus, TBB, and tsl-robin-map packages.
 
-## 来源说明
+Build, the cloud-input CTest, synthetic mapping, and pose-graph resuming passed on Ubuntu 22.04 / ROS 2 Humble. Retest on the target computer with live MID360 point clouds. For an offline comparison with FAST-LIO, replay the same bag. [Current build and validation](../../docs/KISS_ICP_MIGRATION.md#validation-scope) · [Robot acceptance](../../docs/VALIDATION.md#on-robot-saving-and-navigation)
 
-下文记录原 ROS 2 wrapper 的操作方式，可用于核对迁移来源。
+## Upstream notes
+
+The original ROS 2 wrapper instructions below are kept for provenance.
 
 ### How to build
 

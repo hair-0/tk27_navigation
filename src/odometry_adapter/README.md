@@ -1,27 +1,16 @@
 # odometry_adapter
 
-职责单一的 C++17 ROS 2 节点：把传感器坐标系中的 Odometry 转换到真实基座，
-保留原消息时间，并发布同一位姿对应的 `odom → base_link`。
-本包不依赖 FAST-LIO、KISS-ICP、SLAM 或导航。
+A C++17 ROS 2 node that converts sensor-frame Odometry to the actual robot base. It preserves the source timestamp and publishes the matching `odom → base_link` transform. This package does not depend on FAST-LIO, KISS-ICP, SLAM, or navigation.
 
-输入相对话题 `odometry_in`，输出 `odometry`；由 slam_bringup 编排重映射与参数。
-输入位姿及其固定轴协方差在 odom 中，速度及协方差在原 child frame 中。
-位姿组合使用完整安装旋转/平移；速度包含角速度与安装偏移引起的速度差，
-两种 6×6 协方差均通过对应雅可比转换并保留交叉项。
+The node subscribes to the relative topic `odometry_in` and publishes `odometry`. `slam_bringup` supplies the remappings and parameters. Input pose and fixed-axis pose covariance are in `odom`. Twist and twist covariance are in the original child frame. Pose composition uses the full mounting rotation and translation. Twist accounts for the lever-arm effect of angular velocity at the mounting offset. Each full 6×6 covariance is transformed with the corresponding Jacobian, retaining cross terms.
 
-安装参数使用 `base_to_lidar.translation/quaternion`（四元数 x/y/z/w）。
-`source_is_imu: true` 时还需 `lidar_to_imu.translation/rotation`（3×3 行优先矩阵），
-计算 `T_base_imu = T_base_lidar × inverse(T_imu_lidar)`。
-节点由同一参数发布基座到雷达及所用 IMU 坐标系的静态 TF。
-调用方关闭算法自身的动态 TF，并避免其他节点重复发布这些静态 TF。
+Mounting parameters are `base_to_lidar.translation/quaternion`, with quaternions in x/y/z/w order. With `source_is_imu: true`, supply `lidar_to_imu.translation/rotation` as well, with the 3×3 rotation in row-major order. The adapter computes `T_base_imu = T_base_lidar × inverse(T_imu_lidar)`.
 
-检查坐标系、数值、四元数、协方差和时间戳；非法消息报告并丢弃，重复时间戳忽略。
-时间倒退会使节点退出，整体入口随之退出，重新启动后重新建立算法状态。
-这些外参被视为确定常量，不传播安装标定自身的不确定度。
+The node uses the same calibration to publish the static base-to-lidar transform and, when applicable, the base-to-IMU transform. Disable the algorithm's own dynamic TF and avoid duplicate publishers of these static transforms.
 
-`rigid_body.hpp` 不依赖 ROS，可独立编译测试。离线回归覆盖安装旋转/偏移、
-速度杠杆效应和协方差交叉项，包含数值扰动检查。Ubuntu 22.04 / Humble 开发环境已完整构建
-并安装 ROS 节点，基座转换 CTest 通过。从 `tk27_navigation` 根目录加载本机安装后查询节点并运行测试。
+The adapter checks frames, numeric values, quaternions, covariances, and timestamps. It reports and drops invalid messages and ignores duplicate timestamps. A backward jump makes the node and combined launch exit. Restarting rebuilds the algorithm state. Mounting extrinsics are treated as fixed constants, so uncertainty in calibration itself is not propagated.
+
+`rigid_body.hpp` is ROS-independent and can be built and tested alone. Offline regression tests cover mounting rotation and offset, the lever-arm effect on twist, covariance cross terms, and numerical perturbations. The ROS node built and installed and the base-conversion CTest passed on Ubuntu 22.04 / Humble. Load the workspace and run the checks from the `tk27_navigation` root.
 
 ```bash
 source install/setup.bash
@@ -29,7 +18,4 @@ ros2 pkg executables odometry_adapter
 ctest --test-dir build/odometry_adapter --output-on-failure
 ```
 
-两套后端的合成回放已验证 `/odometry`、scan 和动态 TF 时间戳匹配，每条基座 TF 只有一个发布者。
-实机使用 `robot_mount.yaml` 中的安装参数，检查 `/odometry` 与动态 TF 表示同一位姿。在静止、直行和转向时
-复查速度方向、scan 对齐、安装外参和发布者。
-[双后端回放](../../docs/VALIDATION.md#两套后端回放) · [实机验收](../../docs/VALIDATION.md#实机保存与导航)
+Synthetic replay with both backends verified matching timestamps on `/odometry`, scans, and dynamic TF, with one publisher for each base transform. On the robot, use the measured mounting parameters in `robot_mount.yaml`. Check that `/odometry` and dynamic TF represent the same pose. Verify velocity direction, scan alignment, mounting calibration, and publishers while stationary, driving straight, and turning. [Replay with both backends](../../docs/VALIDATION.md#replay-with-both-backends) · [Robot acceptance](../../docs/VALIDATION.md#on-robot-saving-and-navigation)

@@ -1,10 +1,10 @@
-# 环境准备与部署
+# Setup and deployment
 
-从源码准备一台 Ubuntu 22.04 / ROS 2 Humble 主机时，按「系统依赖 → Livox → 可选网页打包 → 工作区构建 → 实车配置」执行。下面用 Bash，除注明的步骤外都从 `tk27_navigation` 根目录运行。日常启动命令见 [README](../README.md)。
+Prepare an Ubuntu 22.04 / ROS 2 Humble host in this order: system dependencies, Livox, optional web build, workspace build, and robot configuration. Use Bash and run commands from the `tk27_navigation` repository root unless noted otherwise. See the [README](../README.md) for day-to-day startup.
 
-## Ubuntu 22.04 系统依赖
+## Ubuntu 22.04 system dependencies
 
-在已配置 ROS 2 Humble APT 软件源的 Ubuntu 22.04 主机上安装 ROS 基础环境、构建工具和运行包。
+Install the ROS base environment, build tools, and runtime packages on an Ubuntu 22.04 host with the ROS 2 Humble APT repository configured.
 
 ```bash
 sudo apt update
@@ -16,19 +16,19 @@ sudo apt install build-essential cmake git python3-colcon-common-extensions pyth
   ros-humble-navigation2 ros-humble-robot-localization ros-humble-rosbag2
 ```
 
-## 获取源码
+## Source checkout
 
-以下命令从本仓库 `tk27_navigation` 根目录运行，不需要另行克隆或加载上游 `tk27_slam`。如果同目录保留了上游参考副本，colcon 默认只从当前工作区的 `src/` 发现 ROS 包。
+These commands use this repository only. There is no need to clone or source the upstream `tk27_slam`. If you keep an upstream reference checkout in this directory, colcon defaults to discovering packages only under `src/`.
 
-示例使用同级的 `livox_ws`，也可以指定已有驱动前缀。主控和开发机各自从源码生成 `build/`、`install/` 和 `log/`。从旧工程迁入时先归档旧 `build/` 和 `install/` 再重建。部署时带上源码、实车配置和需要的地图。
+The examples assume a neighboring `livox_ws`, but you can point to an existing driver prefix. Build `build/`, `install/`, and `log/` separately on the robot computer and development machine. When moving from an older project, archive its `build/` and `install/` before rebuilding. Deploy the source, robot-specific configuration, and the maps you need.
 
-## 独立 Livox 工作区
+## Independent Livox workspace
 
-Humble 版 `livox_ros_driver2` 提供 MID360 驱动以及 FAST-LIO2 构建用的消息接口。若主控已有可用安装，可直接构建工作区并将 `livox_install` 指向它的实际安装前缀。[构建工作区](#构建工作区)
+The Humble version of `livox_ros_driver2` provides the MID360 driver and the message interface used to build FAST-LIO2. If the robot computer already has a working installation, [build this workspace](#build-the-workspace) with `livox_install` set to the actual prefix.
 
-### 准备 Livox 源码
+### Prepare the Livox sources
 
-首次构建可使用已验证的旧版驱动提交和锁定的 Livox SDK2。命令从 `tk27_navigation` 根目录执行，将 `legacy_repo` 设为包含指定提交的 `tk26_navigation` 仓库路径。离线部署时提前将驱动和 SDK2 的对应源码分别放到 `livox_ws/src/livox_ros_driver2` 和 `livox_ws/vendor/Livox-SDK2`，然后直接构建。
+For a first build, use the verified legacy driver revision and the pinned Livox SDK2 revision below. From the `tk27_navigation` root, set `legacy_repo` to a `tk26_navigation` checkout that contains the specified commit. For offline deployment, place the corresponding source trees in `livox_ws/src/livox_ros_driver2` and `livox_ws/vendor/Livox-SDK2` ahead of time, then go straight to the build.
 
 ```bash
 legacy_repo="$(realpath ../tk26_navigation)"
@@ -44,9 +44,9 @@ git -C "$sdk_src" fetch --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git \
 git -C "$sdk_src" checkout --detach FETCH_HEAD
 ```
 
-### 构建 Livox SDK2 和驱动
+### Build Livox SDK2 and the driver
 
-SDK2 和驱动安装到同一个前缀。驱动的环境钩子将该前缀的 `lib` 目录加入动态库搜索路径。
+Install SDK2 and the driver into the same prefix. The driver environment hook adds that prefix's `lib` directory to the dynamic linker search path.
 
 ```bash
 (
@@ -70,11 +70,11 @@ SDK2 和驱动安装到同一个前缀。驱动的环境钩子将该前缀的 `l
 )
 ```
 
-确认包前缀和 SDK2 共享库都指向本机 `livox_ws/install`。
+Confirm that both the package prefix and SDK2 shared library resolve to the local `livox_ws/install`.
 
-## 构建工作区
+## Build the workspace
 
-需要 Map Studio 时，先打包网页。在干净的 Bash 终端加载系统 Humble 和本机 Livox 安装。若 Livox 工作区在其他位置，将 `livox_install` 改为实际安装路径。[网页打包](#打包网页)
+If you need Map Studio, [build the frontend](#build-the-frontend) first. In a fresh Bash shell, load Humble and the local Livox installation. If Livox is installed elsewhere, set `livox_install` to its actual prefix.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -84,34 +84,34 @@ ros2 pkg prefix livox_ros_driver2
 colcon build --base-paths src
 ```
 
-内存有限时，可用下面的命令代替并行构建。
+On hosts with limited memory, use this command instead of a parallel build.
 
 ```bash
 MAKEFLAGS=-j2 colcon build --base-paths src --executor sequential
 ```
 
-## 加载运行环境
+## Load the runtime environment
 
-在每个新的 Bash 终端，从项目根目录加载安装环境，再运行 README 的原生 ROS 命令。`TK27_SLAM_ROOT` 是保留给现场命令和 Map Studio 的环境变量名，在本仓库中指向 `tk27_navigation` 根目录。ROS 日志默认写在 `log/ros/`。
+From the project root in each new Bash terminal, source the installed workspace before running the native ROS commands in the README. `TK27_SLAM_ROOT` is the retained environment variable that the field commands and Map Studio use to find the `tk27_navigation` root. ROS logs go to `log/ros/` by default.
 
 ```bash
 source install/setup.bash
 printf '%s\n' "$TK27_SLAM_ROOT"
 ```
 
-底盘入口是 `ros2 launch tracer_base tracer_mini_base.launch.py`。若构建项目时已加载底盘工作区，它会随项目环境加载。底盘装在单独工作区时，在启动底盘或运行 Map Studio 实车任务的终端加载实际的底盘驱动环境，例如 `source /path/to/tracer_ws/install/setup.bash`。
+Start the chassis with `ros2 launch tracer_base tracer_mini_base.launch.py`. If you sourced the chassis workspace at build time, it is already included in the workspace environment. Otherwise, source the actual chassis driver installation in the terminal that will launch the chassis or run a robot job from Map Studio, for example `source /path/to/tracer_ws/install/setup.bash`.
 
-`./tk` 保留为现场快捷命令。构建后，它自动加载项目安装环境并沿用当前 ROS 域，也可以从其他目录用脚本的绝对路径运行。构建前仍可查看帮助。
+`./tk` is the field shortcut. After building, it loads the workspace automatically and uses the current ROS domain. You can run it by absolute path from another directory. Its help is available before the build.
 
 ```bash
 ./tk help
 ```
 
-多终端使用同一个 `ROS_DOMAIN_ID`。在另一台机器上打开 RViz2 时，使用同一 ROS 域，并确保两台主机上的 `ROS_LOCALHOST_ONLY` 均为 `0` 或未设置。
+Use the same `ROS_DOMAIN_ID` in each terminal. If RViz2 runs on another machine, both hosts must use the same domain and have `ROS_LOCALHOST_ONLY` unset or set to `0`.
 
-按 README 的顺序在独立终端启动各进程。每个进程在前台运行，在相应终端按 Ctrl-C 停止。地图、scan 与 TF 对齐后接入 Nav2。`./tk status` 在短暂发现窗口后显示 `/livox/lidar`、`/livox/imu`、`/odometry`、`/scan` 和 `/map` 的发布者数量，并在控制器响应时显示 `/controller_server` 的生命周期状态。[实车命令](../README.md#在线建图与导航)
+Follow the [startup order](../README.md#online-mapping-and-navigation) in separate terminals. Each process runs in the foreground and can be stopped with Ctrl+C in its terminal. Start Nav2 after checking that the map, scan, and TF align. After a short discovery window, `./tk status` reports publisher counts for `/livox/lidar`, `/livox/imu`, `/odometry`, `/scan`, and `/map`. It also reports the `/controller_server` lifecycle state if the controller responds.
 
-首次构建后核对包来源。Livox 指向独立工作区，SLAM 和导航启动包指向本机 `tk27_navigation/install`，Nav2 指向本机 Humble 的安装前缀。
+After the first build, verify package origins. Livox should resolve to the separate driver workspace, the SLAM and navigation bringup packages to the local `tk27_navigation/install`, and Nav2 to the local Humble prefix.
 
 ```bash
 ros2 pkg prefix livox_ros_driver2
@@ -122,11 +122,11 @@ ros2 pkg prefix navigation_bringup
 ros2 pkg prefix nav2_controller
 ```
 
-## 整车配置
+## Robot configuration
 
-### 连接底盘与 MID360
+### Connect the chassis and MID360
 
-给实车加载独立底盘驱动。Tracer Mini 使用 CAN 接口，先查看接口状态。若需要手动启用 `can0`，请按该车设定配置比特率。下列启用命令沿用旧版 Tinker 的 `500000` 基线，适用于确认使用该速率且接口尚未启用的车辆。
+Load the independent chassis driver on the robot. The Tracer Mini uses CAN. Check the interface status first. If `can0` must be enabled manually, use the vehicle's configured bitrate. The command below uses the legacy Tinker setting of `500000` and applies only when that rate is confirmed and the interface is not already up.
 
 ```bash
 ip -details link show can0
@@ -137,11 +137,11 @@ ros2 pkg prefix tracer_base
 sudo ip link set can0 up type can bitrate 500000
 ```
 
-为 MID360 准备该车对应的 JSON，核对传感器和主控的网络地址。图形终端使用可运行 RViz2 的桌面会话。
+Prepare the MID360 JSON for this robot and verify the IP addresses of the sensor and robot computer. Use a graphical desktop session for RViz2.
 
-### 填写 robot.yaml
+### Edit robot.yaml
 
-项目根目录已包含 `config/robot.yaml`。在根目录执行，把源文件替换成该车实际的 MID360 JSON。该 JSON 与其他实车校准文件放在 Git 忽略的 `config/local/`。编辑整车配置里的路径时，以配置文件所在目录为基准。
+The project ships `config/robot.yaml` at its root. Run the following at the root, replacing the source path with the robot's actual MID360 JSON. Keep it and the robot-specific calibration files in the Git-ignored `config/local/` directory. Paths inside the robot YAML are relative to that YAML file.
 
 ```bash
 mkdir -p config/local data/maps data/bags
@@ -149,26 +149,26 @@ cp -n /path/to/your/MID360_config.json config/local/MID360_config.json
 "${EDITOR:-nano}" config/robot.yaml
 ```
 
-| 字段 | 设置 |
+| Field | Setting |
 | --- | --- |
-| `common.use_sim_time` | 实车设为 `false`。录包回放可复制为 `config/replay.yaml` 并设为 `true`，由播放器提供 `/clock`。 |
-| `common.namespace` | 单车共用入口使用空字符串，表示根命名空间。 |
-| `mid360.config_path` | 默认 `local/MID360_config.json`。 |
-| `slam.backend` | 默认 `fast_lio`，也可设成 `kiss_icp`。切换后重启 SLAM。 |
-| `slam.mount_file` | 随包 `robot_mount.yaml` 可作为模板。将校准文件放在 `config/local/` 后，可用 `local/robot_mount.yaml` 引用。 |
-| `slam.odometry_params_file`、`slam.scan_params_file`、`slam.slam_params_file` | 需要覆盖时引用对应算法、LaserScan 或 SLAM Toolbox 的 YAML。省略时用所选后端和模块的随包参数。 |
-| `nav2.mode`、`nav2.map` | 默认 `slam`。有图定位设为 `mapped` 并指定 `../data/maps/site.yaml` 这样的栅格图。使用 `slam` 或 `mapless` 时移除 `nav2.map`。 |
-| `nav2.robot_file`、`nav2.controller` | 机器人话题、坐标系和 footprint 与实车保持一致。控制器默认 `dwb`，也可设成 `mppi`。 |
+| `common.use_sim_time` | Use `false` on the robot. For bag playback, copy to `config/replay.yaml`, set `true`, and let the player publish `/clock`. |
+| `common.namespace` | Use an empty string for the single-robot root namespace. |
+| `mid360.config_path` | Defaults to `local/MID360_config.json`. |
+| `slam.backend` | Defaults to `fast_lio`. You can set `kiss_icp` and restart SLAM. |
+| `slam.mount_file` | Use the bundled `robot_mount.yaml` as a template. Place measured calibration in `config/local/` and refer to it as `local/robot_mount.yaml`. |
+| `slam.odometry_params_file`, `slam.scan_params_file`, `slam.slam_params_file` | Optional YAML overrides for the selected odometry backend, LaserScan conversion, or SLAM Toolbox. Omit them to use the bundled defaults. |
+| `nav2.mode`, `nav2.map` | Defaults to `slam`. For saved-map localization, set `mapped` and a grid YAML path such as `../data/maps/site.yaml`. Remove `nav2.map` for `slam` or `mapless`. |
+| `nav2.robot_file`, `nav2.controller` | Match the robot's topics, frames, and footprint. Use the default `dwb` or select `mppi`. |
 
-在建图主机上，用启动 SLAM Toolbox 的用户执行 `./tk save`。Map Studio 与 `./tk save` 默认使用 `data/maps/`，也可通过 `MAP_STUDIO_MAPS_DIR` 指向已有目录。用 `./tk record` 把原始点云和 IMU 录制到 `data/bags/`。两个命令都可指定新名称，例如 `site_1`，省略时使用时间戳。遇到同名归档时会提示改用新名称。
+On the mapping host, run `./tk save` as the user running SLAM Toolbox. Map Studio and `./tk save` both default to `data/maps/`. Set `MAP_STUDIO_MAPS_DIR` to use another existing directory. Run `./tk record` to capture raw MID360 point clouds and IMU in `data/bags/`. Both commands accept a new name such as `site_1` and default to a timestamp. If the name is taken, choose another.
 
-需要单独回放或续建时，将配置复制为同目录的 `config/replay.yaml` 或 `config/resume.yaml`。从项目根目录运行 `ros2 launch navigation_bringup robot_slam.launch.py config_file:=config/replay.yaml`，RViz 和 Nav2 使用同一个 `config_file`。续建时改用 `config/resume.yaml`。同目录复制可保留 `local/` 与 `../data/maps/` 引用。[录包回放](VALIDATION.md#两套后端回放) · [位姿图续建](VALIDATION.md#位姿图续建)
+For playback or resuming, copy the profile to `config/replay.yaml` or `config/resume.yaml` in the same directory. For playback, run `ros2 launch navigation_bringup robot_slam.launch.py config_file:=config/replay.yaml` from the project root. Pass the same `config_file` to RViz and Nav2. Use `config/resume.yaml` when resuming. Keeping the copy in the same directory preserves `local/` and `../data/maps/` references. [Replay](VALIDATION.md#replay-with-both-backends) · [Resume from a pose graph](VALIDATION.md#resume-mapping-from-a-pose-graph)
 
-[整车配置](../config/robot.yaml) · [安装外参与坐标系](../src/slam_bringup/README.md#安装配置与-tf)
+[Robot configuration](../config/robot.yaml) · [Mounting calibration and frames](../src/slam_bringup/README.md#mounting-configuration-and-tf)
 
-### 可选迁移以前的本机文件
+### Optional local-data migration
 
-仅在使用过旧目录的机器上执行。以下命令从项目根目录运行，导入已有的配置和归档。旧启动 YAML 复制后可用作核对，选取需要的车载配置合并到 `config/robot.yaml`。地图和录包只导入空目录，已有归档时按不同前缀手动导入整套文件。
+Only run this on machines that used the old local directories. Run it from the project root to import existing configuration and archives. Use the copied legacy robot YAML for comparison and merge the necessary robot settings into `config/robot.yaml`. Copy maps and bags only into empty directories. Where archives already exist, import each complete archive manually under a distinct name.
 
 ```bash
 legacy_config="$HOME/.config/tk27_slam"
@@ -189,15 +189,15 @@ if [[ -d "$legacy_data/bags" ]] && [[ -z "$(find data/bags -mindepth 1 -print -q
 fi
 ```
 
-旧配置引用其他 JSON 或标定文件时，将需要的文件复制到 `config/local/`，再更新相对引用。地图迁移保留栅格 YAML 与图片、位姿图与 `.data` 的相对位置。如果旧地图的 `image` 使用绝对路径，编辑复制后的 YAML 指向已复制的图片。录包保留其目录、`metadata.yaml` 与数据文件。需要 Map Studio 时按下方步骤创建本机虚拟环境。
+If the old configuration refers to other JSON or calibration files, copy those files to `config/local/` and update their relative paths. Preserve the relative paths from grid YAML to the image and from the pose graph to its `.data` companion. If the old YAML uses an absolute `image` path, edit the copied YAML to point to the copied image. Keep each bag's directory, `metadata.yaml`, and data files together. For Map Studio, create the local virtual environment below.
 
 ## Map Studio
 
-需要浏览器地图工具时，准备网页和 Python 服务依赖。实车通过 Map Studio 启动建图或定位时，还需要可以使用的 `can0`、底盘驱动安装和 MID360 JSON。
+Map Studio needs a frontend build and Python web dependencies. Robot mapping or localization through Map Studio also needs working `can0`, the installed chassis driver, and MID360 JSON.
 
-### 打包网页
+### Build the frontend
 
-使用 Node 20 或更新版本和 npm。从 `tk27_navigation` 根目录运行，然后进行工作区构建。
+Use Node 20 or later and npm. Run from the `tk27_navigation` root before building the workspace.
 
 ```bash
 node --version
@@ -209,15 +209,15 @@ npm --version
 )
 ```
 
-如果已经构建过工作区，打包后在加载了 Humble 和 Livox 的构建终端重新安装 Map Studio 包。
+If you already built the workspace, reinstall the Map Studio package after the web build in a shell that has loaded Humble and Livox.
 
 ```bash
 colcon build --base-paths src --packages-select map_studio
 ```
 
-### 安装 Python Web 依赖
+### Install the Python web dependencies
 
-使用与 Humble 的 `rclpy` 匹配的系统 Python。创建保留系统包访问权限的虚拟环境，并安装项目锁定的依赖。
+Use the system Python that matches Humble's `rclpy`. Create a virtual environment with access to system packages, then install the pinned requirements.
 
 ```bash
 sudo apt install python3-venv
@@ -225,8 +225,8 @@ python3 -m venv --system-site-packages .venv/map-studio
 .venv/map-studio/bin/python -m pip install -r src/map_studio/requirements.txt
 ```
 
-用 `ros2 run map_studio server` 启动服务。它使用项目内的虚拟环境、`config/robot.yaml` 和 `data/maps/`。仅浏览、编辑地图和标点时加 `--no-ros`。快捷命令 `./tk studio` 和 `./tk poses` 仍可使用。
+Start the server with `ros2 run map_studio server`. It uses the project's virtual environment, `config/robot.yaml`, and `data/maps/`. Add `--no-ros` for browsing, editing, and pose marking only. The `./tk studio` and `./tk poses` shortcuts still work.
 
-需要覆盖默认设置时，使用 `MAP_STUDIO_PYTHON` 选择解释器，用 `--robot-config` 选择整车配置，或用 `--mid360-config` 覆盖雷达 JSON。仿真可通过 `TINKER_SIM_ROOT` 或 `sim_base.launch.py` 的 `project_root` 指向 tinker-sim 源码。
+To override defaults, use `MAP_STUDIO_PYTHON` for the interpreter, `--robot-config` for a different robot profile, or `--mid360-config` for a different lidar JSON. For simulation, point `TINKER_SIM_ROOT` or the `project_root` argument of `sim_base.launch.py` to the tinker-sim checkout.
 
-[Map Studio 使用命令](../src/map_studio/README.md#安装与运行) · [主控验收计划](MIGRATION.md#上车前与实车验收计划)
+[Map Studio commands](../src/map_studio/README.md#install-and-run) · [Robot acceptance plan](MIGRATION.md#pre-deployment-and-robot-acceptance)

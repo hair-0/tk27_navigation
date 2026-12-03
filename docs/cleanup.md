@@ -1,71 +1,71 @@
-# 迁移清理记录
+# Migration cleanup notes
 
-汇总从 `tk26_navigation` 迁入后对算法接口、启动编排和运行产物的清理。算法原文件和校验值按首次迁入记录保留，便于追溯后续修改。[迁移进度与计划](MIGRATION.md) · [项目结构](structure.md) · [环境准备](setup.md)
+These notes track the algorithm interfaces, launch changes, and runtime artifacts cleaned up after import from `tk26_navigation`. The initial import records retain the original file list and checksums. [Migration record](MIGRATION.md) · [Architecture](structure.md) · [Setup](setup.md)
 
 ## FAST-LIO2
 
-2026-10-14 的首轮源码修复集中在 `src/fast_lio` 的输入、输出和资源管理。IKFoM、ikd-Tree 和 `use-ikfom.hpp` 沿用原版。算法包名和可执行文件仍为 `fast_lio` 与 `fastlio_mapping`。[首次迁入记录](FAST_LIO_MIGRATION.md) · [原始校验值](fast_lio_reference_checksums.json)
+The first source fixes on 2026-10-14 focused on input, output, and resource management in `src/fast_lio`. IKFoM, ikd-Tree, and `use-ikfom.hpp` were retained. The package and executable names remain `fast_lio` and `fastlio_mapping`. [Initial migration](FAST_LIO_MIGRATION.md) · [Original checksums](fast_lio_reference_checksums.json)
 
-- **点云读取。** MID360 PointCloud2 使用真实逐点时间，移除按旋转角度估计逐点时间的旧分支。按雷达类型选择输入，类型 1 使用 Livox CustomMsg，类型 4 使用 MID360 PointCloud2。检查消息布局、字段类型、有限数值和扫描时间范围。空线束和 IMU 初始化阶段避免越界及复用旧输出。
-- **缓存与时钟。** 点云和时间戳用同一个队列元素保存，锁由作用域管理。`common.max_lidar_buffer` 和 `common.max_imu_buffer` 默认分别限长 20 和 2000。重复时间戳丢弃，队列溢出丢弃最旧待处理数据并报告。时间倒退时停止算法并报告，重新开始或循环回放需重启里程计链路。修正秒到 ROS 纳秒的转换。
-- **里程计。** 发布前按实际滤波状态索引填入当前帧的协方差。填写 IMU 子坐标系下的线速度、扣除陀螺偏置的角速度及其协方差，保留交叉项。
-- **内存与输出。** 修复匹配点云清空后继续下标写入的问题，将固定残差和选择数组改为按当前帧大小分配。移除大型计时数组，可选运行日志按帧写入。`publish.path_history_limit` 默认最多保留 2000 个轨迹位姿。
-- **构建与参数。** 统一 C++17，显式链接 OpenMP 和线程库，增加输入缓存、外参和输出路径的参数检查，清理未使用的 Python 开发库依赖和 `ROOT_DIR` 编译定义。保留 Livox CustomMsg 编译接口，由独立的 `livox_ros_driver2` 提供。[独立 Livox 工作区](setup.md#独立-livox-工作区)
+- **Cloud reading.** MID360 PointCloud2 uses actual per-point time. The old branch that estimated time from the rotation angle was removed. Lidar type 1 uses Livox CustomMsg, and type 4 uses MID360 PointCloud2. The reader checks message layout, field types, finite values, and scan time span. Empty rings and IMU initialization no longer cause out-of-bounds access or reuse stale output.
+- **Buffers and time.** Clouds and timestamps are stored in the same queue element with scoped locking. `common.max_lidar_buffer` and `common.max_imu_buffer` default to limits of 20 and 2000 respectively. Duplicate timestamps are dropped. When a queue overflows, the oldest pending item is dropped and reported. A backward jump shuts down the algorithm with an error, so restarting or looping playback requires restarting odometry. Seconds-to-ROS-nanoseconds conversion was corrected.
+- **Odometry.** Covariance is filled from the actual filter-state indices for the current frame before publishing. The output includes linear velocity in the IMU child frame, angular velocity with gyro bias removed, and their covariance with cross terms.
+- **Memory and output.** Corrected indexed writes after clearing the matched cloud. Residual and selection arrays are sized to the current frame. Large timing arrays were removed, and optional runtime logs write per frame. `publish.path_history_limit` defaults to 2000 poses.
+- **Build and parameters.** Standardized C++17 and linked OpenMP and threads explicitly. Added checks for buffer, extrinsic, and output-path parameters. Removed unused Python development dependencies and the `ROOT_DIR` build definition. The compile-time Livox CustomMsg interface remains and comes from the independent `livox_ros_driver2`. [Livox workspace](setup.md#independent-livox-workspace)
 
-`src/fast_lio/config/mid360.yaml` 与标准入口的 `src/slam_bringup/config/fast_lio.yaml` 均消费原始雷达和 IMU 输入，根命名空间下为 `/livox/lidar` 和 `/livox/imu`。PointCloud2 布局须保留以下字段，读取支持未对齐字段、大小端及组织点云的行间填充。
+Both `src/fast_lio/config/mid360.yaml` and the standard `src/slam_bringup/config/fast_lio.yaml` use raw lidar and IMU inputs. In the root namespace these are `/livox/lidar` and `/livox/imu`. Keep the following fields in PointCloud2. The reader handles unaligned fields, either endianness, and organized-cloud row padding.
 
-| 字段 | 类型 |
+| Fields | Type |
 | --- | --- |
-| `x`、`y`、`z`、`intensity`（也接受 `reflectivity`） | FLOAT32 |
-| `tag`、`line` | UINT8 |
+| `x`, `y`, `z`, `intensity` (or `reflectivity`) | FLOAT32 |
+| `tag`, `line` | UINT8 |
 | `timestamp` | FLOAT64 |
 
-旧工程的 Livox 驱动发布绝对纳秒逐点时间。MID360 基线使用 `preprocess.lidar_type: 4`、`timestamp_unit: 3`、`timestamp_is_absolute: true` 和 `max_scan_duration: 1.0`。单位编号沿用 0 秒、1 毫秒、2 微秒、3 纳秒。换数据源时按实际消息设置单位和绝对或相对标志。逐点偏移转换为毫秒供去畸变使用，整帧时长在抽点前计算。旧 `/livox_cloud_filtered` 会丢失必要字段，标准入口应接原始点云。
+The legacy Livox driver supplies per-point time in absolute nanoseconds. The MID360 baseline sets `preprocess.lidar_type: 4`, `timestamp_unit: 3`, `timestamp_is_absolute: true`, and `max_scan_duration: 1.0`. Unit values remain 0 for seconds, 1 for milliseconds, 2 for microseconds, and 3 for nanoseconds. Match the unit and absolute/relative flag to any new data source. Point offsets are converted to milliseconds for deskewing. The full scan duration is calculated before subsampling. The legacy `/livox_cloud_filtered` drops required fields, so the standard entry uses the raw cloud.
 
-运行时输出由 `output_directory` 指定，默认 `./fast_lio_output` 相对于进程工作目录。`runtime_pos_log_enable: true` 时日志写入 `Log` 子目录。相对 `map_file_path` 在输出目录下解析，绝对路径按给定位置保存。空地图、目录创建失败和写入失败会通过服务响应或日志报告。
+`output_directory` controls runtime output and defaults to `./fast_lio_output` relative to the process working directory. With `runtime_pos_log_enable: true`, logs go into its `Log` subdirectory. Relative `map_file_path` values resolve under the output directory, and absolute paths are used as given. Empty maps and directory creation or write failures are reported in a service response or log.
 
-标准入口把原生里程计和当前帧点云分别映射至 `fast_lio/odometry` 和 `fast_lio/cloud_registered_body`，关闭算法 TF 和在线外参估计，由基座适配器按固定安装关系发布基座输出。独立算法入口的参数仍以调用者所加载的 YAML 为准。[SLAM 运行接口](../src/slam_bringup/README.md)
+The standard entry remaps sensor odometry and the current cloud to `fast_lio/odometry` and `fast_lio/cloud_registered_body`, respectively. It disables algorithm TF and online extrinsic estimation. The base adapter publishes base odometry using the fixed mounting calibration. The standalone algorithm entry still uses the caller's YAML. [SLAM runtime interfaces](../src/slam_bringup/README.md)
 
 ## KISS-ICP
 
-2026-10-14 迁入 ROS 2 wrapper 和 C++ core 后，审查了输入输出、去畸变、配准、体素局部地图、阈值更新及构建。[来源和校验值](KISS_ICP_MIGRATION.md)
+After importing the ROS 2 wrapper and C++ core on 2026-10-14, the review covered I/O, deskewing, registration, the voxel local map, threshold updates, and the build. [Source and checksums](KISS_ICP_MIGRATION.md)
 
-- **输入。** 检查布局、字段类型、行间填充、大小端及有限数值，使用 `memcpy` 读取可能未对齐的 Livox 时间戳。过滤无效几何和不可信 `tag` 时保持点与时间配对。
-- **去畸变与时钟。** 去畸变要求有效逐点时间，拒绝空扫描、零跨度、错单位及超出扫描时间范围的扫描。支持 `timestamp`、`time` 或 `t` 字段及 FLOAT64、FLOAT32、UINT32。Livox 基线使用绝对纳秒，去畸变点云和里程计都使用扫描中点时间。重复消息跳过，扫描时间倒退在更新 ICP 局部地图前退出。
-- **里程计。** 用相邻位姿的 SE(3) 增量除以时间间隔计算机体速度。首帧给出较大的速度协方差，后续速度和位姿协方差使用可配置的启发值。需要安装 TF 的配置在查询失败时停止处理，不用单位变换顶替。统一入口保留传感器原生位姿，由适配器处理基座转换。
-- **配准与资源。** ICP 检出少于六个对应点、线性系统退化或非有限增量时报错退出。保留原配准残差、雅可比、鲁棒核、去畸变和局部地图公式。当前帧点云独立启用，关键点和局部地图诊断默认关闭，关闭时跳过局部地图副本。
-- **构建。** ROS 包直接使用随包 C++ core，依赖系统的 Eigen3、Sophus、TBB 和 tsl-robin-map。原第三方脚本作为来源留档，正常构建无需另外下载算法或依赖。[系统依赖](setup.md#ubuntu-2204-系统依赖)
+- **Input.** Validates layout, field types, row padding, endianness, and finite values. It uses `memcpy` for potentially unaligned Livox timestamps and keeps points paired with their timestamps when filtering invalid geometry or untrusted `tag` values.
+- **Deskewing and time.** Requires valid per-point times and rejects empty scans, zero time spans, incorrect units, or times outside the scan. Accepts `timestamp`, `time`, or `t` with FLOAT64, FLOAT32, or UINT32. Livox defaults to absolute nanoseconds. Deskewed clouds and odometry both use the scan midpoint. Duplicates are skipped. Backward scan time exits before updating the ICP local map.
+- **Odometry.** Computes body-frame twist from consecutive SE(3) increments divided by elapsed time. The first frame reports larger twist covariance. Later twist and pose covariances are configurable heuristics. When the setup needs mounting TF and lookup fails, processing stops instead of substituting an identity transform. The shared entry keeps the native sensor pose for the adapter.
+- **Registration and resources.** ICP reports and exits on fewer than six correspondences, a degenerate linear system, or a nonfinite increment. The original registration residuals, Jacobians, robust kernel, deskewing, and local-map formula are unchanged. Current-frame publishing is independent of keypoint and local-map diagnostics. The latter are off by default, avoiding a local-map copy when disabled.
+- **Build.** The ROS package builds the bundled C++ core against installed Eigen3, Sophus, TBB, and tsl-robin-map. The original third-party scripts are kept for provenance. Normal builds do not download the algorithm or dependencies. [System dependencies](setup.md#ubuntu-2204-system-dependencies)
 
-当前 `src/slam_bringup/config/kiss_icp.yaml` 使用 0.5 m 最小距离、0.2 m 体素和启用去畸变，旧配置为 5 m、1 m 和关闭去畸变。现行值用于统一输入下的对比，实车定值待验证。标准入口让 `/scan` 消费完整去畸变当前帧，体素关键点用于配准。[双后端回放](VALIDATION.md#两套后端回放)
+The current `src/slam_bringup/config/kiss_icp.yaml` uses 0.5 m minimum range, 0.2 m voxels, and deskewing enabled. The legacy settings were 5 m, 1 m, and deskewing disabled. The current candidate settings are for comparisons with shared input and still need robot validation. The scan converter consumes the full deskewed current frame, while registration uses voxel keypoints. [Replay with both backends](VALIDATION.md#replay-with-both-backends)
 
-## SLAM 编排与坐标系
+## SLAM orchestration and frames
 
-- **输入和发布者。** 独立 MID360 入口提供原始雷达与 IMU，组合建图选择一个里程计后端。原生里程计保留传感器 child frame，适配器按安装外参变换位姿、速度和协方差，发布 `/odometry` 和唯一的 `odom → base_link`。标准入口从同一标定生成基座到传感器的 TF。
-- **scan 与时钟。** 车体裁剪将去畸变点云按消息时间戳变换到基座，检查有效布局并丢弃缺 TF 或无有效点的帧。组合入口校验算法点云输出、SLAM 坐标系和 scan 话题与安装配置是否一致。实车和回放分别使用实时时钟和 `/clock`，里程计、建图与可视化采用同一时钟。
-- **建图与续建。** 在线 SLAM 由 SLAM Toolbox 发布 `map → odom`，有图定位由 AMCL 发布。恢复位姿图时先检查归档文件对，收到恢复栅格后再放行扫描。损坏归档、等待超时和关键进程异常退出由 launch 结束当前链路并报告错误。
-- **启动参数。** `profile.launch.py` 默认从 `config/robot.yaml` 读取各组件配置。里程计和 scan 可以独立启动并沿用同一份标定。文件路径相对于 YAML 所在目录解析，整车 Nav2 入口使用外部基座里程计。[启动关系](structure.md#启动与运行关系) · [整车配置](setup.md#整车配置)
+- **Inputs and publishers.** The standalone MID360 entry provides raw lidar and IMU. Combined mapping selects one odometry backend. The adapter transforms pose, twist, and covariance using the mounting calibration without relabeling the native child frame. It publishes `/odometry`, the single `odom → base_link` transform, and the base-to-sensor static transforms from the same calibration.
+- **Scan and clock.** Body crop transforms the deskewed cloud at its timestamp, validates the layout, and drops frames missing TF or valid points. Combined launch checks cloud output, SLAM frames, and the scan topic against the mount profile. Odometry, mapping, and visualization share the wall clock for live runs or `/clock` for replay.
+- **Mapping and resuming.** SLAM Toolbox publishes `map → odom` online, while AMCL publishes it for saved-map localization. Resume launch verifies the archive pair and only forwards scans after a valid restored grid arrives. Archive damage, timeouts, or an unexpected critical process exit shut down the launch with an error.
+- **Launch settings.** `profile.launch.py` reads `config/robot.yaml` by default. Odometry and scan conversion can run separately with the same calibration. Paths resolve relative to the profile. The robot Nav2 entry uses external base odometry. [Launch relationships](structure.md#launch-and-runtime-relationships) · [Robot configuration](setup.md#robot-configuration)
 
-## Nav2 配置与启动
+## Nav2 configuration and launch
 
-- **配置。** 公共和模式参数分离，各模式共用机器人 footprint、时钟和 frame 定义。控制器以旧 DWB 配置和旧 MPPI 的 `FollowPath` 为基线，跟随采用旧 DWB 中的 `Tracking` 与 `TrackingCruise`。参数合成验证 MPPI 周期以及行为树引用的控制器和 goal checker，实车控制参数在板端联调确认。
-- **指令与地图。** 控制器和恢复行为的速度指令都经过速度平滑器。无图模式使用滚动代价地图并省略静态地图层。启动时显式向 Humble 的 `RemovePassedGoals` 提供坐标系。清理未生效的 EKF 键 `kissicp` 与 `kissicp_config`，由外部里程计模式接入雷达里程计。[Nav2 Humble 的 RemovePassedGoals](https://github.com/ros-navigation/navigation2/blob/humble/nav2_behavior_tree/plugins/action/remove_passed_goals_action.cpp)
-- **进程。** 使用一套独立进程启动图，按输入、生命周期节点就绪顺序启动。等待按单调墙钟计时，仿真时钟暂停时仍能超时退出。主控联调记录 CPU 和通信开销，用于评估组合进程的收益。
+- **Configuration.** Common parameters and mode overlays are separate. Modes share the robot footprint, clock, and frames. The controllers use the legacy DWB settings and the legacy MPPI `FollowPath` settings as a baseline. Tracking uses the old DWB `Tracking` and `TrackingCruise` settings. Composition validates the MPPI period and behavior-tree controller and goal checker references. Robot controller parameters still need target testing.
+- **Commands and maps.** Controller and recovery velocity commands pass through the velocity smoother. Mapless mode uses rolling costmaps without a static layer. Launch explicitly supplies frames to Humble's `RemovePassedGoals`. The inactive EKF keys `kissicp` and `kissicp_config` were removed. Lidar odometry is used through the external-odometry mode. [Nav2 Humble RemovePassedGoals](https://github.com/ros-navigation/navigation2/blob/humble/nav2_behavior_tree/plugins/action/remove_passed_goals_action.cpp)
+- **Processes.** One standalone-process launch graph starts Nav2 after input readiness and checks lifecycle activation. Monotonic wall-clock timeouts still work with the simulation clock paused. Measure CPU and message overhead on the robot to assess whether composed processes would help.
 
-## 生成产物与路径
+## Generated artifacts and paths
 
-| 路径 | 清理时怎么处理 |
+| Path | Cleanup |
 | --- | --- |
-| `build/`、`install/` | 属于本机 colcon 产物。需要全量重建时清理，重新构建后再运行 `./tk`。 |
-| `log/`、Python 和测试缓存 | 先保留仍需排查的日志与报告，再清理已用完的产物。 |
-| `src/map_studio/web/node_modules/`、`src/map_studio/web/dist/` | 可从锁定的依赖重新生成。需要网页时先执行前端构建，再由 colcon 安装。 |
-| `config/local/`、`config/replay.yaml`、`config/resume.yaml`、`data/maps/`、`data/bags/` | Git 默认忽略。实车标定、现场配置、地图、位姿图和录包按车保留。 |
-| `fast_lio_output/` | 默认的本地算法输出目录。Git 默认忽略，含需复查的点云或运行日志时先归档。 |
+| `build/` and `install/` | Local colcon artifacts. Clear them for a full rebuild, then rebuild before running `./tk`. |
+| `log/`, Python caches, and test caches | Keep logs and reports needed for investigation before clearing generated data. |
+| `src/map_studio/web/node_modules/` and `src/map_studio/web/dist/` | Can be regenerated from the pinned dependencies. Build the frontend first if you need colcon to install it. |
+| `config/local/`, `config/replay.yaml`, `config/resume.yaml`, `data/maps/`, and `data/bags/` | Git ignores these by default. Keep calibration, field settings, maps, pose graphs, and recordings per robot. |
+| `fast_lio_output/` | The Git-ignored default algorithm output. Archive any point clouds or logs needed for follow-up before deleting them. |
 
-清理按具体路径进行。运行中的主控需要 `install/`，独立的 Livox 安装也由其工作区单独管理。迁移主控时携带源码和现场配置与数据，在目标机重新构建。[构建准备](setup.md#构建工作区) · [开发机复验记录](VALIDATION.md#上车前开发机复验)
+Clean specific paths rather than sweeping the workspace. A running robot needs `install/`, and Livox installation is managed in its own workspace. Migrate the source and the robot's configuration and data, then rebuild on the target computer. [Workspace build](setup.md#build-the-workspace) · [Development retest](VALIDATION.md#pre-deployment-development-retest)
 
-## 构建和验证记录
+## Build and validation record
 
-Ubuntu 22.04 / ROS 2 Humble 开发环境已构建独立 Livox 驱动、SDK2 和两个里程计包。从构建后的 `tk27_navigation` 根目录可以核对产物及回归测试。
+The independent Livox driver, SDK2, and both odometry packages built on Ubuntu 22.04 / ROS 2 Humble. Check the artifacts and regressions from the built `tk27_navigation` root.
 
 ```bash
 source install/setup.bash
@@ -77,6 +77,6 @@ ctest --test-dir build/fast_lio --output-on-failure
 ctest --test-dir build/kiss_icp --output-on-failure
 ```
 
-`fastlio_mapping` 和 `kiss_icp_node` 分别来自本工作区 `install/fast_lio` 和 `install/kiss_icp`。`fast_lio_runtime_test` 与 `kiss_input_test` 通过。组合入口用合成点云及 IMU 验证了基座里程计、scan 与对应时间的 TF、栅格图保存重载和位姿图续建。[FAST-LIO 复验](VALIDATION.md#fast-lio-构建与启动复验) · [KISS-ICP 验证](KISS_ICP_MIGRATION.md#验证边界)
+`fastlio_mapping` and `kiss_icp_node` resolve to `install/fast_lio` and `install/kiss_icp` in this workspace. Both `fast_lio_runtime_test` and `kiss_input_test` passed. In the combined launch, synthetic clouds and IMU exercised base odometry, scan-time TF, grid save and reload, and pose-graph resuming. [FAST-LIO retest](VALIDATION.md#fast-lio-build-and-launch-retest) · [KISS-ICP validation](KISS_ICP_MIGRATION.md#validation-scope)
 
-实车待核对 MID360 去畸变、标定、运行延迟、ICP 退化和地图质量，FAST-LIO2 的其他雷达分支仍待运行验收。需要重复比较时可录制同一路段的原始话题，用相同几何配置及速率回放。[实机与导航](VALIDATION.md#实机保存与导航) · [输入回放](VALIDATION.md#两套后端回放)
+Robot checks still include MID360 deskewing, calibration, latency, ICP degeneration, and map quality. FAST-LIO2's other lidar branches still need runtime acceptance. For repeat comparisons, record the same raw topics in one area and use the same geometry settings and playback rate. [Robot procedure](VALIDATION.md#on-robot-saving-and-navigation) · [Input replay](VALIDATION.md#replay-with-both-backends)

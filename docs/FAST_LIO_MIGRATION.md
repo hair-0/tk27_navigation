@@ -1,75 +1,53 @@
-# FAST-LIO 算法包迁移
+# FAST-LIO package migration
 
-> 本文记录 2026-10-13 的初次迁移，包括当时的文件校验值、Python 依赖、`ROOT_DIR` 输出路径和旧输入话题。
-> 2026-10-14 的输入预处理、里程计输出和资源管理修正统一收录在清理记录中。
-> [现行接口](cleanup.md#fast-lio2) · [现行构建与验证](cleanup.md#构建和验证记录) · [实机验收步骤](VALIDATION.md#实机保存与导航)
+> This page records the initial 2026-10-13 import, including the original checksums, Python dependency, `ROOT_DIR` output path, and legacy input topic. The 2026-10-14 fixes to preprocessing, odometry output, and resource management are documented in the cleanup notes.
+> [Current interface](cleanup.md#fast-lio2) · [Current build and validation](cleanup.md#build-and-validation-record) · [Robot procedure](VALIDATION.md#on-robot-saving-and-navigation)
 
-## 本轮范围
+## Initial scope
 
-2026-10-13，将旧 `tk26_navigation/src/FAST_LIO_ROS2` 的完整算法包
-迁入 `tk27_slam/src/fast_lio`，保留 ROS 包名 `fast_lio` 和可执行文件
-`fastlio_mapping`。算法独立于 `slam_bringup` 与导航包。
+On 2026-10-13, the complete legacy `tk26_navigation/src/FAST_LIO_ROS2` algorithm package was imported into `tk27_slam/src/fast_lio`. The ROS package and executable names stayed `fast_lio` and `fastlio_mapping`. The algorithm remains independent of `slam_bringup` and the navigation packages.
 
-算法源码、头文件、IKFoM、ikd-Tree、Pose6D 消息、五种雷达配置、旧 launch、
-RViz 配置、原 README 和许可证全部保留。只修整 CMakeLists.txt 和 package.xml，
-另补 Log/PCD 运行目录。来源及逐文件校验值见
-[fast_lio_reference_checksums.json](fast_lio_reference_checksums.json)。
+The import retained the algorithm source and headers, IKFoM, ikd-Tree, the Pose6D message, five lidar configurations, legacy launch files, RViz profiles, original README, and license. Only `CMakeLists.txt` and `package.xml` changed. The runtime `Log/` and `PCD/` directories were added. [Source and per-file checksums](fast_lio_reference_checksums.json)
 
-来源仓库 HEAD：`f82e397b0fb7ea2e3b179b95e9488fb0f452d04b`。
-算法目录最近一次提交：`b6b6989d928dd00b0ae8cd53fd21cce7d7f9f4dd`。
-这些是来源记录，不是新包已通过实机验收的证明。
+The source repository's HEAD was `f82e397b0fb7ea2e3b179b95e9488fb0f452d04b`. The latest commit affecting the algorithm directory was `b6b6989d928dd00b0ae8cd53fd21cce7d7f9f4dd`. These revisions document provenance, not hardware acceptance.
 
-## 构建依赖
+## Build dependencies
 
-- ROS 2 Humble 的 ament、rclcpp、消息生成、tf2_ros、PCL ROS 接口和消息包。
-- Eigen3、PCL、OpenMP、pthread、Python 3 开发库。
-- **livox_ros_driver2**：源码仍编译 CustomMsg 接口，因此必须提供该包；
-  当前使用 PointCloud2 不代表可以删除此编译依赖。
+- ROS 2 Humble ament, rclcpp, message generation, tf2_ros, PCL's ROS interfaces, and message packages.
+- Eigen3, PCL, OpenMP, pthread, and Python 3 development files at the time of the import.
+- **livox_ros_driver2.** The source compiles the CustomMsg interface. Using PointCloud2 at runtime does not remove the build dependency.
 
-`livox_ros_driver2` 由独立驱动工作区提供。按当前流程先加载驱动，再从新源码编译。构建后
-用 `ros2 pkg prefix fast_lio` 核对包来自本机 `tk27_slam/install/fast_lio`。
-[独立 Livox 工作区](setup.md#独立-livox-工作区) · [标准构建](setup.md#构建工作区)
+Load the independent Livox driver installation before building the workspace. At that time, `ros2 pkg prefix fast_lio` was checked against the local `tk27_slam/install/fast_lio`. [Livox workspace](setup.md#independent-livox-workspace) · [Workspace build](setup.md#build-the-workspace)
 
-## 构建声明变化
+## Build declaration changes
 
-- 统一 C++17，移除重复及冲突的全局 `-std` 参数。
-- 保留默认 Release、原 `-O3`/异常支持和 CPU 分线程数规则。
-- OpenMP 改为必需并显式链接，匹配源码无条件调用 `omp_get_wtime()` 的事实。
-- 通过 `Threads::Threads` 提供 pthread，通过 `Python3::Python` 保留原 Python.h 支持。
-- 补齐 tf2_ros、std_srvs、visualization_msgs 及旧 launch 的运行依赖。
-- 移除未使用的 matplotlib 查找和 rclcpp_components，使用 Humble 消息 typesupport API。
-- 将最低 CMake 版本设为 3.16，以使用上述依赖查找；本迁移目标是 ROS 2 Humble。
-- 安装原 README 和 LICENSE；保留原作者、维护者与许可证文件。
+- Standardized C++17 and removed duplicate or conflicting global `-std` flags.
+- Kept the default Release build, `-O3`, exception support, and the thread-count rule.
+- Required OpenMP and linked it explicitly because the source calls `omp_get_wtime()` unconditionally.
+- Used `Threads::Threads` for pthread and kept the Python.h support through `Python3::Python` at the time.
+- Added the missing tf2_ros, std_srvs, visualization_msgs, and legacy launch runtime dependencies.
+- Removed unused matplotlib lookup and rclcpp_components. Used Humble's message typesupport API.
+- Set the minimum CMake to 3.16 for the dependency lookup, targeting ROS 2 Humble.
+- Installed the original README and license and preserved the original authors, maintainers, and license files.
 
-原包的 `package.xml` 写 BSD，随包 LICENSE 是 GPL v2 文本，部分源码有自己的
-版权说明。本轮保留这些原始声明并记录既有不一致，未替作者重新判定许可证。
+The original `package.xml` declares BSD, the bundled license text is GPL v2, and some files have their own copyright notices. The import retained those declarations and recorded the existing discrepancy without reinterpreting the license.
 
-## 运行路径与边界
+## Legacy runtime paths and scope
 
-现有算法使用编译时 `ROOT_DIR` 指向源码目录，在其中写 Log/PCD。
-本轮提供两个目录及忽略规则，避免默认日志打开时因目录缺失失败。
-运行时应保留可写的新源码目录；输出路径参数化留到后续接口修整。
+At the time, the algorithm used a compile-time `ROOT_DIR` pointing to the source directory and wrote `Log/` and `PCD/` there. The import added both directories and ignore rules so default log opening did not fail because a directory was missing. The source directory still needed to be writable at runtime. Output-path parameters came in the later interface cleanup.
 
-旧算法自带入口保留：
+The legacy standalone launch was retained.
 
 ```bash
 ros2 launch fast_lio mapping.launch.py rviz:=false
 ```
 
-它启动算法，不启动雷达、点云过滤、slam_toolbox 或基座静态 TF。
-默认配置仍消费 `/livox_cloud_filtered` 与 `/livox/imu`，发布
-`/odometry` 和 `odom → lidar_odom_base`。这些是旧基线，当前不作为最终统一接口。
-原入口的 `rviz` 默认值仍为 true，示例显式关闭。
+It starts the algorithm, not the lidar, cloud filter, SLAM Toolbox, or base mounting TF. Its original defaults consumed `/livox_cloud_filtered` and `/livox/imu` and published `/odometry` and `odom → lidar_odom_base`. These were legacy defaults, not the final shared interface. `rviz` still defaulted to true, so the example disables it explicitly.
 
-本轮未改点云字段、时间补偿、TF、速度/协方差输出或雷达参数。
-旧输入过滤与预处理分支的已知问题留待下一阶段逐项修复；保留基线用于比较。
-新的 `slam_bringup/odometry.launch.py` 和统一里程计配置也属于下一步。
+The initial import did not change point fields, motion compensation, TF, twist or covariance outputs, or lidar parameters. It preserved the baseline for later fixes to the old input filter and preprocessing paths. `slam_bringup/odometry.launch.py` and the shared odometry settings were later additions.
 
-## 验证记录
+## Validation record
 
-Windows 上检查包 XML、所有 YAML 与 Python launch 语法、资源路径及逐文件 SHA-256。
-源包 38 个文件中，只修改 CMakeLists.txt/package.xml，其余 36 个文件与旧包字节一致。
-额外添加的 Log/PCD `.gitignore` 用于保留目录并忽略运行产物。
+On Windows, the initial import checked package XML, YAML and Python launch syntax, resource paths, and per-file SHA-256 checksums. Of 38 files in the source package, only `CMakeLists.txt` and `package.xml` changed. The other 36 matched the original bytes. The extra `Log/` and `PCD/` `.gitignore` files kept the directories without tracking generated data.
 
-初次迁移使用的 Windows 环境没有 ROS 2/colcon，当时只完成静态校验。
-后续构建和验证见清理记录。[FAST-LIO 构建和验证记录](cleanup.md#构建和验证记录)
+The initial Windows host had neither ROS 2 nor colcon, so this stage was static validation only. Later builds and tests are in the [FAST-LIO build and validation record](cleanup.md#build-and-validation-record).
