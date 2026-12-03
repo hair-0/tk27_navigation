@@ -1,0 +1,534 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-CN" height="2133.6" viewBox="0 0 900 2133.6">
+  <title id="diagram-title">已有地图定位 — ROS 2 节点通信图</title>
+  <desc id="diagram-desc">地图服务器加载栅格地图，AMCL 基于该地图定位。图中展示传感器输入、导航动作、速度指令、TF、启动检查以及无匹配发布者的订阅。</desc>
+  <rect x="0" y="0" width="900" rx="18" fill="#f1f6fa" height="2133.6" />
+  <text x="24" y="30" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">TK27 导航  /  ROS 2 HUMBLE</text>
+  <text x="24" y="65" font-size="31" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">已有地图定位</text>
+  <text x="24" y="88" font-size="13" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">地图服务器加载栅格地图，AMCL 基于该地图定位。</text>
+  <rect x="774" y="24" width="102" height="28" rx="14" fill="#d9ecf4" />
+  <text x="788" y="43" font-size="13" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">mapped</text>
+  <line x1="24" y1="112" x2="48" y2="112" stroke="#246989" stroke-width="2" stroke-linecap="round" />
+  <text x="54" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">话题</text>
+  <line x1="132" y1="112" x2="156" y2="112" stroke="#6544a5" stroke-width="2" stroke-linecap="round" />
+  <text x="162" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">动作</text>
+  <line x1="243" y1="112" x2="267" y2="112" stroke="#087d73" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" />
+  <text x="273" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">TF</text>
+  <line x1="323" y1="112" x2="347" y2="112" stroke="#475980" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" />
+  <text x="353" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">服务</text>
+  <line x1="429" y1="112" x2="453" y2="112" stroke="#55647e" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4" />
+  <text x="459" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">启动 / 文件</text>
+  <line x1="573" y1="112" x2="597" y2="112" stroke="#a15216" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" />
+  <text x="603" y="116" font-size="11" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">无匹配发布者</text>
+  <rect x="24" y="132" width="852" height="418.32" rx="12" fill="#ffffff" stroke="#d3e0ea" />
+  <text x="39" y="157" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">01</text>
+  <text x="68" y="157" font-size="12" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">传感器与底盘里程计</text>
+  <g id="01-graph0" class="graph" transform="translate(228.59 169.00) scale(1.0000) scale(1 1) rotate(0) translate(2.16 351.16)">
+    <title>nav2</title>
+    <g id="01-node1" class="node">
+      <title>lidar</title>
+      <path fill="#edf0fa" stroke="#a0aad2" stroke-width="1.1" d="M283.5,-349C283.5,-349 165.5,-349 165.5,-349 159.5,-349 153.5,-343 153.5,-337 153.5,-337 153.5,-323 153.5,-323 153.5,-317 159.5,-311 165.5,-311 165.5,-311 283.5,-311 283.5,-311 289.5,-311 295.5,-317 295.5,-323 295.5,-323 295.5,-337 295.5,-337 295.5,-343 289.5,-349 283.5,-349" />
+      <text text-anchor="middle" x="224.5" y="-333.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">MID360 驱动</text>
+      <text text-anchor="middle" x="224.5" y="-320.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/livox_lidar_publisher</text>
+    </g>
+    <g id="01-node2" class="node">
+      <title>backend</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M279,-265C279,-265 170,-265 170,-265 164,-265 158,-259 158,-253 158,-253 158,-239 158,-239 158,-233 164,-227 170,-227 170,-227 279,-227 279,-227 285,-227 291,-233 291,-239 291,-239 291,-253 291,-253 291,-259 285,-265 279,-265" />
+      <text text-anchor="middle" x="224.5" y="-249.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">激光里程计</text>
+      <text text-anchor="middle" x="224.5" y="-236.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/fast_lio 或 /kiss_icp</text>
+    </g>
+    <g id="01-edge1" class="edge">
+      <title>lidar-&gt;backend</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M224.5,-310.8C224.5,-299.34 224.5,-284.38 224.5,-271.83" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="226.81,-271.75 224.5,-265.15 222.19,-271.75 226.81,-271.75" />
+      <text text-anchor="middle" x="278.5" y="-291" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/livox/lidar</text>
+      <text text-anchor="middle" x="278.5" y="-280" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/livox/imu (FAST-LIO2)</text>
+    </g>
+    <g id="01-node3" class="node">
+      <title>adapter</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M194,-181C194,-181 103,-181 103,-181 97,-181 91,-175 91,-169 91,-169 91,-157 91,-157 91,-151 97,-145 103,-145 103,-145 194,-145 194,-145 200,-145 206,-151 206,-157 206,-157 206,-169 206,-169 206,-175 200,-181 194,-181" />
+      <text text-anchor="middle" x="148.5" y="-159.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/base_odometry</text>
+    </g>
+    <g id="01-edge2" class="edge">
+      <title>backend-&gt;adapter</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M191.84,-226.86C180.47,-220.54 170.5,-215 170.5,-215 170.5,-215 164.36,-200.76 158.56,-187.33" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="160.68,-186.41 155.95,-181.27 156.44,-188.24 160.68,-186.41" />
+      <text text-anchor="middle" x="222" y="-207" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/fast_lio/odometry 或</text>
+      <text text-anchor="middle" x="222" y="-196" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/kiss_icp/odometry</text>
+    </g>
+    <g id="01-node4" class="node">
+      <title>crop</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M331.5,-181C331.5,-181 271.5,-181 271.5,-181 265.5,-181 259.5,-175 259.5,-169 259.5,-169 259.5,-157 259.5,-157 259.5,-151 265.5,-145 271.5,-145 271.5,-145 331.5,-145 331.5,-145 337.5,-145 343.5,-151 343.5,-157 343.5,-157 343.5,-169 343.5,-169 343.5,-175 337.5,-181 331.5,-181" />
+      <text text-anchor="middle" x="301.5" y="-159.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/body_crop</text>
+    </g>
+    <g id="01-edge3" class="edge">
+      <title>backend-&gt;crop</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M254.13,-226.86C264.45,-220.54 273.5,-215 273.5,-215 273.5,-215 281.32,-200.76 288.69,-187.33" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="290.87,-188.16 292.02,-181.27 286.82,-185.94 290.87,-188.16" />
+      <text text-anchor="middle" x="362" y="-207" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/fast_lio/cloud_registered_body</text>
+      <text text-anchor="middle" x="362" y="-196" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">或 /kiss_icp/cloud</text>
+    </g>
+    <g id="01-edge6" class="edge">
+      <title>adapter-&gt;crop</title>
+      <path fill="none" stroke="#087d73" stroke-width="1.25" stroke-dasharray="5,2" d="M206.34,-163C221.61,-163 237.93,-163 252.66,-163" />
+      <polygon fill="#087d73" stroke="#087d73" stroke-width="1.25" points="259.31,-163 252.71,-165.97 256.01,-163.13 252.71,-163.13 252.71,-163 252.71,-162.88 256.01,-162.88 252.71,-160.03 259.31,-163 259.31,-163" />
+      <text text-anchor="middle" x="232.75" y="-169" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#087d73">安装 TF</text>
+    </g>
+    <g id="01-node6" class="node">
+      <title>odometry</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M69,-98C69,-98 12,-98 12,-98 6,-98 0,-92 0,-86 0,-86 0,-74 0,-74 0,-68 6,-62 12,-62 12,-62 69,-62 69,-62 75,-62 81,-68 81,-74 81,-74 81,-86 81,-86 81,-92 75,-98 69,-98" />
+      <text text-anchor="middle" x="40.5" y="-76.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/odometry</text>
+    </g>
+    <g id="01-edge4" class="edge">
+      <title>adapter-&gt;odometry</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M125.6,-144.82C108.99,-132.36 86.42,-115.44 68.7,-102.15" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="70.04,-100.27 63.37,-98.15 67.27,-103.96 70.04,-100.27" />
+    </g>
+    <g id="01-node7" class="node">
+      <title>tf</title>
+      <path fill="#e8f6f1" stroke="#7eb8a9" stroke-width="1.1" d="M188.5,-99C188.5,-99 110.5,-99 110.5,-99 104.5,-99 98.5,-93 98.5,-87 98.5,-87 98.5,-73 98.5,-73 98.5,-67 104.5,-61 110.5,-61 110.5,-61 188.5,-61 188.5,-61 194.5,-61 200.5,-67 200.5,-73 200.5,-73 200.5,-87 200.5,-87 200.5,-93 194.5,-99 188.5,-99" />
+      <text text-anchor="middle" x="149.5" y="-83.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">底盘 TF</text>
+      <text text-anchor="middle" x="149.5" y="-70.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/tf 和 /tf_static</text>
+    </g>
+    <g id="01-edge5" class="edge">
+      <title>adapter-&gt;tf</title>
+      <path fill="none" stroke="#087d73" stroke-width="1.25" stroke-dasharray="5,2" d="M148.71,-144.82C148.85,-133.54 149.04,-118.59 149.19,-105.99" />
+      <polygon fill="#087d73" stroke="#087d73" stroke-width="1.25" points="149.27,-99.28 152.16,-105.92 149.36,-102.58 149.32,-105.88 149.19,-105.88 149.07,-105.88 149.11,-102.58 146.22,-105.84 149.27,-99.28 149.27,-99.28" />
+      <text text-anchor="middle" x="194" y="-125" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#087d73">odom → base_link</text>
+      <text text-anchor="middle" x="194" y="-114" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#087d73">及静态安装 TF</text>
+    </g>
+    <g id="01-node5" class="node">
+      <title>scan_node</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M372.5,-98C372.5,-98 230.5,-98 230.5,-98 224.5,-98 218.5,-92 218.5,-86 218.5,-86 218.5,-74 218.5,-74 218.5,-68 224.5,-62 230.5,-62 230.5,-62 372.5,-62 372.5,-62 378.5,-62 384.5,-68 384.5,-74 384.5,-74 384.5,-86 384.5,-86 384.5,-92 378.5,-98 372.5,-98" />
+      <text text-anchor="middle" x="301.5" y="-76.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/pointcloud_to_laserscan</text>
+    </g>
+    <g id="01-edge7" class="edge">
+      <title>crop-&gt;scan_node</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M301.5,-144.82C301.5,-133.22 301.5,-117.75 301.5,-104.95" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="303.81,-104.75 301.5,-98.15 299.19,-104.75 303.81,-104.75" />
+      <text text-anchor="middle" x="352" y="-119.5" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/slam/cloud_cropped</text>
+    </g>
+    <g id="01-node8" class="node">
+      <title>scan</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M316.5,-36C316.5,-36 286.5,-36 286.5,-36 280.5,-36 274.5,-30 274.5,-24 274.5,-24 274.5,-12 274.5,-12 274.5,-6 280.5,0 286.5,0 286.5,0 316.5,0 316.5,0 322.5,0 328.5,-6 328.5,-12 328.5,-12 328.5,-24 328.5,-24 328.5,-30 322.5,-36 316.5,-36" />
+      <text text-anchor="middle" x="301.5" y="-14.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/scan</text>
+    </g>
+    <g id="01-edge8" class="edge">
+      <title>scan_node-&gt;scan</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M301.5,-61.97C301.5,-56.06 301.5,-49.33 301.5,-42.98" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="303.81,-42.88 301.5,-36.28 299.19,-42.88 303.81,-42.88" />
+    </g>
+  </g>
+  <text x="39" y="538.3199999999999" font-size="11.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">选择一种里程计后端。使用 FAST-LIO2 时，适配器还会发布 IMU 安装变换。</text>
+  <rect x="24" y="562.3199999999999" width="852" height="398.32" rx="12" fill="#ffffff" stroke="#d3e0ea" />
+  <text x="39" y="587.3199999999999" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">02</text>
+  <text x="68" y="587.3199999999999" font-size="12" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">定位与代价地图输入</text>
+  <g id="02-graph0" class="graph" transform="translate(106.59 599.32) scale(1.0000) scale(1 1) rotate(0) translate(2.16 331.16)">
+    <title>nav2</title>
+    <g id="02-node1" class="node">
+      <title>global_costmap</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M315,-111C315,-111 125,-111 125,-111 119,-111 113,-105 113,-99 113,-99 113,-85 113,-85 113,-79 119,-73 125,-73 125,-73 315,-73 315,-73 321,-73 327,-79 327,-85 327,-85 327,-99 327,-99 327,-105 321,-111 315,-111" />
+      <text text-anchor="middle" x="220" y="-95.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/global_costmap/global_costmap</text>
+      <text text-anchor="middle" x="220" y="-82.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">map 坐标系下的静态地图层</text>
+    </g>
+    <g id="02-node2" class="node">
+      <title>local_costmap</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M600.5,-111C600.5,-111 427.5,-111 427.5,-111 421.5,-111 415.5,-105 415.5,-99 415.5,-99 415.5,-85 415.5,-85 415.5,-79 421.5,-73 427.5,-73 427.5,-73 600.5,-73 600.5,-73 606.5,-73 612.5,-79 612.5,-85 612.5,-85 612.5,-99 612.5,-99 612.5,-105 606.5,-111 600.5,-111" />
+      <text text-anchor="middle" x="514" y="-95.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/local_costmap/local_costmap</text>
+      <text text-anchor="middle" x="514" y="-82.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">在 odom 中滚动</text>
+    </g>
+    <g id="02-node3" class="node">
+      <title>global_scan</title>
+      <path fill="#fff3df" stroke="#c58a4c" stroke-width="1.1" d="M136,-190.5C136,-190.5 12,-190.5 12,-190.5 6,-190.5 0,-184.5 0,-178.5 0,-178.5 0,-164.5 0,-164.5 0,-158.5 6,-152.5 12,-152.5 12,-152.5 136,-152.5 136,-152.5 142,-152.5 148,-158.5 148,-164.5 148,-164.5 148,-178.5 148,-178.5 148,-184.5 142,-190.5 136,-190.5" />
+      <text text-anchor="middle" x="74" y="-174.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/global_costmap/scan</text>
+      <text text-anchor="middle" x="74" y="-161.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">无匹配发布者</text>
+    </g>
+    <g id="02-edge1" class="edge">
+      <title>global_scan-&gt;global_costmap</title>
+      <path fill="none" stroke="#a15216" stroke-width="1.25" stroke-dasharray="5,2" d="M108.23,-152.33C129.74,-140.91 157.57,-126.14 180.08,-114.19" />
+      <polygon fill="none" stroke="#a15216" stroke-width="1.25" points="181.24,-116.19 185.98,-111.06 179.07,-112.11 181.24,-116.19" />
+    </g>
+    <g id="02-node4" class="node">
+      <title>local_scan</title>
+      <path fill="#fff3df" stroke="#c58a4c" stroke-width="1.1" d="M670.5,-190.5C670.5,-190.5 555.5,-190.5 555.5,-190.5 549.5,-190.5 543.5,-184.5 543.5,-178.5 543.5,-178.5 543.5,-164.5 543.5,-164.5 543.5,-158.5 549.5,-152.5 555.5,-152.5 555.5,-152.5 670.5,-152.5 670.5,-152.5 676.5,-152.5 682.5,-158.5 682.5,-164.5 682.5,-164.5 682.5,-178.5 682.5,-178.5 682.5,-184.5 676.5,-190.5 670.5,-190.5" />
+      <text text-anchor="middle" x="613" y="-174.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/local_costmap/scan</text>
+      <text text-anchor="middle" x="613" y="-161.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">无匹配发布者</text>
+    </g>
+    <g id="02-edge2" class="edge">
+      <title>local_scan-&gt;local_costmap</title>
+      <path fill="none" stroke="#a15216" stroke-width="1.25" stroke-dasharray="5,2" d="M593.81,-152.27C579.71,-138.88 563,-123 563,-123 563,-123 557.26,-119.48 549.7,-114.86" />
+      <polygon fill="none" stroke="#a15216" stroke-width="1.25" points="550.47,-112.62 543.63,-111.14 548.06,-116.56 550.47,-112.62" />
+    </g>
+    <g id="02-node5" class="node">
+      <title>scan</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M334,-189.5C334,-189.5 304,-189.5 304,-189.5 298,-189.5 292,-183.5 292,-177.5 292,-177.5 292,-165.5 292,-165.5 292,-159.5 298,-153.5 304,-153.5 304,-153.5 334,-153.5 334,-153.5 340,-153.5 346,-159.5 346,-165.5 346,-165.5 346,-177.5 346,-177.5 346,-183.5 340,-189.5 334,-189.5" />
+      <text text-anchor="middle" x="319" y="-168.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/scan</text>
+    </g>
+    <g id="02-node12" class="node">
+      <title>amcl</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M386,-110C386,-110 356,-110 356,-110 350,-110 344,-104 344,-98 344,-98 344,-86 344,-86 344,-80 350,-74 356,-74 356,-74 386,-74 386,-74 392,-74 398,-80 398,-86 398,-86 398,-98 398,-98 398,-104 392,-110 386,-110" />
+      <text text-anchor="middle" x="371" y="-88.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/amcl</text>
+    </g>
+    <g id="02-edge8" class="edge">
+      <title>scan-&gt;amcl</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M330.54,-153.3C337.95,-142.26 347.65,-127.81 355.69,-115.81" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="357.73,-116.92 359.49,-110.15 353.9,-114.35 357.73,-116.92" />
+    </g>
+    <g id="02-node6" class="node">
+      <title>base_tf</title>
+      <path fill="#e8f6f1" stroke="#7eb8a9" stroke-width="1.1" d="M414.5,-189.5C414.5,-189.5 375.5,-189.5 375.5,-189.5 369.5,-189.5 363.5,-183.5 363.5,-177.5 363.5,-177.5 363.5,-165.5 363.5,-165.5 363.5,-159.5 369.5,-153.5 375.5,-153.5 375.5,-153.5 414.5,-153.5 414.5,-153.5 420.5,-153.5 426.5,-159.5 426.5,-165.5 426.5,-165.5 426.5,-177.5 426.5,-177.5 426.5,-183.5 420.5,-189.5 414.5,-189.5" />
+      <text text-anchor="middle" x="395" y="-168.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">底盘 TF</text>
+    </g>
+    <g id="02-edge10" class="edge">
+      <title>base_tf-&gt;amcl</title>
+      <path fill="none" stroke="#087d73" stroke-width="1.25" stroke-dasharray="5,2" d="M389.67,-153.3C386.32,-142.46 381.94,-128.33 378.27,-116.47" />
+      <polygon fill="#087d73" stroke="#087d73" stroke-width="1.25" points="376.31,-110.15 381.1,-115.58 377.41,-113.27 378.38,-116.42 378.26,-116.46 378.14,-116.49 377.17,-113.34 375.43,-117.33 376.31,-110.15 376.31,-110.15" />
+      <text text-anchor="middle" x="416.5" y="-126" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#087d73">扫描时刻的 TF</text>
+    </g>
+    <g id="02-node7" class="node">
+      <title>grid</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M263,-197C263,-197 177,-197 177,-197 171,-197 165,-191 165,-185 165,-185 165,-158 165,-158 165,-152 171,-146 177,-146 177,-146 263,-146 263,-146 269,-146 275,-152 275,-158 275,-158 275,-185 275,-185 275,-191 269,-197 263,-197" />
+      <text text-anchor="middle" x="220" y="-181.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/map</text>
+      <text text-anchor="middle" x="220" y="-168.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">OccupancyGrid</text>
+      <text text-anchor="middle" x="220" y="-155.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">可靠 · 瞬态本地</text>
+    </g>
+    <g id="02-edge4" class="edge">
+      <title>grid-&gt;global_costmap</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M220,-145.98C220,-137.16 220,-127.2 220,-118.32" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="222.31,-118.06 220,-111.46 217.69,-118.06 222.31,-118.06" />
+    </g>
+    <g id="02-edge7" class="edge">
+      <title>grid-&gt;amcl</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M267.78,-145.98C290.58,-134.27 317.31,-120.56 337.85,-110.01" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="338.93,-112.06 343.74,-106.99 336.82,-107.95 338.93,-112.06" />
+    </g>
+    <g id="02-node8" class="node">
+      <title>map_tf</title>
+      <path fill="#e8f6f1" stroke="#7eb8a9" stroke-width="1.1" d="M407.5,-38C407.5,-38 334.5,-38 334.5,-38 328.5,-38 322.5,-32 322.5,-26 322.5,-26 322.5,-12 322.5,-12 322.5,-6 328.5,0 334.5,0 334.5,0 407.5,0 407.5,0 413.5,0 419.5,-6 419.5,-12 419.5,-12 419.5,-26 419.5,-26 419.5,-32 413.5,-38 407.5,-38" />
+      <text text-anchor="middle" x="371" y="-22.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">全局 TF</text>
+      <text text-anchor="middle" x="371" y="-9.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">map → odom</text>
+    </g>
+    <g id="02-node9" class="node">
+      <title>file</title>
+      <path fill="#edf0fa" stroke="#a0aad2" stroke-width="1.1" d="M292.5,-329C292.5,-329 147.5,-329 147.5,-329 141.5,-329 135.5,-323 135.5,-317 135.5,-317 135.5,-305 135.5,-305 135.5,-299 141.5,-293 147.5,-293 147.5,-293 292.5,-293 292.5,-293 298.5,-293 304.5,-299 304.5,-305 304.5,-305 304.5,-317 304.5,-317 304.5,-323 298.5,-329 292.5,-329" />
+      <text text-anchor="middle" x="220" y="-307.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">已保存的地图 YAML 与图像</text>
+    </g>
+    <g id="02-node10" class="node">
+      <title>server</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M255,-258C255,-258 185,-258 185,-258 179,-258 173,-252 173,-246 173,-246 173,-234 173,-234 173,-228 179,-222 185,-222 185,-222 255,-222 255,-222 261,-222 267,-228 267,-234 267,-234 267,-246 267,-246 267,-252 261,-258 255,-258" />
+      <text text-anchor="middle" x="220" y="-236.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/map_server</text>
+    </g>
+    <g id="02-edge5" class="edge">
+      <title>file-&gt;server</title>
+      <path fill="none" stroke="#55647e" stroke-width="1.25" stroke-dasharray="1,5" d="M220,-292.94C220,-284.55 220,-274.28 220,-265.1" />
+      <polygon fill="#55647e" stroke="#55647e" stroke-width="1.25" points="222.31,-264.94 220,-258.34 217.69,-264.94 222.31,-264.94" />
+      <text text-anchor="middle" x="240" y="-273" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#55647e">读取文件</text>
+    </g>
+    <g id="02-edge6" class="edge">
+      <title>server-&gt;grid</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M220,-221.87C220,-216.34 220,-210.01 220,-203.77" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="222.31,-203.69 220,-197.09 217.69,-203.69 222.31,-203.69" />
+    </g>
+    <g id="02-node11" class="node">
+      <title>initial_pose</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M514,-189.5C514,-189.5 456,-189.5 456,-189.5 450,-189.5 444,-183.5 444,-177.5 444,-177.5 444,-165.5 444,-165.5 444,-159.5 450,-153.5 456,-153.5 456,-153.5 514,-153.5 514,-153.5 520,-153.5 526,-159.5 526,-165.5 526,-165.5 526,-177.5 526,-177.5 526,-183.5 520,-189.5 514,-189.5" />
+      <text text-anchor="middle" x="485" y="-168.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/initialpose</text>
+    </g>
+    <g id="02-edge9" class="edge">
+      <title>initial_pose-&gt;amcl</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M473.81,-153.35C464.93,-139.75 454,-123 454,-123 454,-123 407,-111 407,-111 407,-111 405.96,-110.48 404.23,-109.61" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="405.22,-107.53 398.29,-106.64 403.16,-111.66 405.22,-107.53" />
+      <text text-anchor="middle" x="498" y="-126" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">RViz 或应用程序</text>
+    </g>
+    <g id="02-edge11" class="edge">
+      <title>amcl-&gt;map_tf</title>
+      <path fill="none" stroke="#087d73" stroke-width="1.25" stroke-dasharray="5,2" d="M371,-73.81C371,-65.09 371,-54.35 371,-44.75" />
+      <polygon fill="#087d73" stroke="#087d73" stroke-width="1.25" points="371,-38.02 373.97,-44.62 371.13,-41.32 371.13,-44.62 371,-44.62 370.88,-44.62 370.88,-41.32 368.03,-44.62 371,-38.02 371,-38.02" />
+      <text text-anchor="middle" x="376.5" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#087d73">/tf</text>
+    </g>
+  </g>
+  <text x="39" y="948.6399999999999" font-size="11.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">AMCL 使用已保存的栅格地图、/scan、底盘 TF 和初始位姿，负责发布 map → odom。</text>
+  <rect x="24" y="972.6399999999999" width="852" height="335.32" rx="12" fill="#ffffff" stroke="#d3e0ea" />
+  <text x="39" y="997.6399999999999" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">03</text>
+  <text x="68" y="997.6399999999999" font-size="12" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">导航动作</text>
+  <g id="03-graph0" class="graph" transform="translate(156.34 1009.64) scale(1.0000) scale(1 1) rotate(0) translate(2.16 268.16)">
+    <title>nav2</title>
+    <g id="03-node1" class="node">
+      <title>client</title>
+      <path fill="#edf0fa" stroke="#a0aad2" stroke-width="1.1" d="M363.5,-266C363.5,-266 263.5,-266 263.5,-266 257.5,-266 251.5,-260 251.5,-254 251.5,-254 251.5,-240 251.5,-240 251.5,-234 257.5,-228 263.5,-228 263.5,-228 363.5,-228 363.5,-228 369.5,-228 375.5,-234 375.5,-240 375.5,-240 375.5,-254 375.5,-254 375.5,-260 369.5,-266 363.5,-266" />
+      <text text-anchor="middle" x="313.5" y="-250.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">导航客户端</text>
+      <text text-anchor="middle" x="313.5" y="-237.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">目标坐标系为 map</text>
+    </g>
+    <g id="03-node2" class="node">
+      <title>waypoint</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M315.5,-193C315.5,-193 209.5,-193 209.5,-193 203.5,-193 197.5,-187 197.5,-181 197.5,-181 197.5,-169 197.5,-169 197.5,-163 203.5,-157 209.5,-157 209.5,-157 315.5,-157 315.5,-157 321.5,-157 327.5,-163 327.5,-169 327.5,-169 327.5,-181 327.5,-181 327.5,-187 321.5,-193 315.5,-193" />
+      <text text-anchor="middle" x="262.5" y="-171.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/waypoint_follower</text>
+    </g>
+    <g id="03-edge1" class="edge">
+      <title>client-&gt;waypoint</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M283.26,-227.86C272.73,-221.54 263.5,-216 263.5,-216 263.5,-216 263.31,-208.4 263.1,-199.83" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="262.93,-193.2 266.06,-199.72 263.14,-196.49 263.22,-199.79 263.09,-199.79 262.97,-199.8 262.89,-196.5 260.13,-199.87 262.93,-193.2 262.93,-193.2" />
+      <text text-anchor="middle" x="308" y="-208" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/follow_waypoints</text>
+    </g>
+    <g id="03-node3" class="node">
+      <title>navigator</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M350,-122C350,-122 277,-122 277,-122 271,-122 265,-116 265,-110 265,-110 265,-96 265,-96 265,-90 271,-84 277,-84 277,-84 350,-84 350,-84 356,-84 362,-90 362,-96 362,-96 362,-110 362,-110 362,-116 356,-122 350,-122" />
+      <text text-anchor="middle" x="313.5" y="-106.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/bt_navigator</text>
+      <text text-anchor="middle" x="313.5" y="-93.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">默认行为树</text>
+    </g>
+    <g id="03-edge2" class="edge">
+      <title>client-&gt;navigator</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M337.09,-227.86C345.3,-221.54 352.5,-216 352.5,-216 352.5,-216 352.5,-134 352.5,-134 352.5,-134 348.28,-130.75 342.61,-126.4" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="337.09,-122.14 344.13,-123.81 339.78,-124.06 342.39,-126.07 342.32,-126.17 342.24,-126.27 339.63,-124.25 340.51,-128.52 337.09,-122.14 337.09,-122.14" />
+      <text text-anchor="middle" x="414" y="-178" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/navigate_to_pose</text>
+      <text text-anchor="middle" x="414" y="-167" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/navigate_through_poses</text>
+    </g>
+    <g id="03-edge3" class="edge">
+      <title>waypoint-&gt;navigator</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M262.5,-156.8C262.5,-145.96 262.5,-134 262.5,-134 262.5,-134 268.72,-130.34 276.81,-125.58" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="282.66,-122.14 278.47,-128.05 279.88,-123.92 277.03,-125.6 276.97,-125.49 276.9,-125.38 279.75,-123.71 275.46,-122.93 282.66,-122.14 282.66,-122.14" />
+      <text text-anchor="middle" x="307.5" y="-137" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/navigate_to_pose</text>
+    </g>
+    <g id="03-node4" class="node">
+      <title>planner</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M103,-38C103,-38 12,-38 12,-38 6,-38 0,-32 0,-26 0,-26 0,-12 0,-12 0,-6 6,0 12,0 12,0 103,0 103,0 109,0 115,-6 115,-12 115,-12 115,-26 115,-26 115,-32 109,-38 103,-38" />
+      <text text-anchor="middle" x="57.5" y="-22.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/planner_server</text>
+      <text text-anchor="middle" x="57.5" y="-9.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">管理全局代价地图</text>
+    </g>
+    <g id="03-edge4" class="edge">
+      <title>navigator-&gt;planner</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M264.9,-95.49C199.02,-86.67 89.5,-72 89.5,-72 89.5,-72 80.63,-57.59 72.24,-43.95" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="68.69,-38.19 74.68,-42.25 70.53,-40.93 72.26,-43.74 72.15,-43.81 72.04,-43.87 70.32,-41.06 69.62,-45.36 68.69,-38.19 68.69,-38.19" />
+      <text text-anchor="middle" x="164.5" y="-64" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/compute_path_to_pose</text>
+      <text text-anchor="middle" x="164.5" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/compute_path_through_poses</text>
+    </g>
+    <g id="03-node5" class="node">
+      <title>smoother</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M260.5,-38C260.5,-38 160.5,-38 160.5,-38 154.5,-38 148.5,-32 148.5,-26 148.5,-26 148.5,-12 148.5,-12 148.5,-6 154.5,0 160.5,0 160.5,0 260.5,0 260.5,0 266.5,0 272.5,-6 272.5,-12 272.5,-12 272.5,-26 272.5,-26 272.5,-32 266.5,-38 260.5,-38" />
+      <text text-anchor="middle" x="210.5" y="-22.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/smoother_server</text>
+      <text text-anchor="middle" x="210.5" y="-9.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">路径平滑</text>
+    </g>
+    <g id="03-edge5" class="edge">
+      <title>navigator-&gt;smoother</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" stroke-dasharray="5,2" d="M284.47,-83.86C274.36,-77.54 265.5,-72 265.5,-72 265.5,-72 249.43,-56.81 234.67,-42.85" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="229.74,-38.19 236.57,-40.56 232.22,-40.36 234.62,-42.63 234.53,-42.72 234.45,-42.81 232.05,-40.55 232.49,-44.88 229.74,-38.19 229.74,-38.19" />
+      <text text-anchor="middle" x="300" y="-64" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/smooth_path</text>
+      <text text-anchor="middle" x="300" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">仅自定义行为树</text>
+    </g>
+    <g id="03-node6" class="node">
+      <title>controller</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M418.5,-38C418.5,-38 318.5,-38 318.5,-38 312.5,-38 306.5,-32 306.5,-26 306.5,-26 306.5,-12 306.5,-12 306.5,-6 312.5,0 318.5,0 318.5,0 418.5,0 418.5,0 424.5,0 430.5,-6 430.5,-12 430.5,-12 430.5,-26 430.5,-26 430.5,-32 424.5,-38 418.5,-38" />
+      <text text-anchor="middle" x="368.5" y="-22.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/controller_server</text>
+      <text text-anchor="middle" x="368.5" y="-9.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">管理局部代价地图</text>
+    </g>
+    <g id="03-edge6" class="edge">
+      <title>navigator-&gt;controller</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M328.62,-83.86C333.88,-77.54 338.5,-72 338.5,-72 338.5,-72 346.81,-57.59 354.69,-43.95" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="358.01,-38.19 357.28,-45.39 356.47,-41.11 354.82,-43.97 354.71,-43.9 354.6,-43.84 356.25,-40.98 352.14,-42.42 358.01,-38.19 358.01,-38.19" />
+      <text text-anchor="middle" x="382" y="-58.5" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/follow_path</text>
+    </g>
+    <g id="03-node7" class="node">
+      <title>behaviors</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M571,-37C571,-37 476,-37 476,-37 470,-37 464,-31 464,-25 464,-25 464,-13 464,-13 464,-7 470,-1 476,-1 476,-1 571,-1 571,-1 577,-1 583,-7 583,-13 583,-13 583,-25 583,-25 583,-31 577,-37 571,-37" />
+      <text text-anchor="middle" x="523.5" y="-15.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/behavior_server</text>
+    </g>
+    <g id="03-edge7" class="edge">
+      <title>navigator-&gt;behaviors</title>
+      <path fill="none" stroke="#6544a5" stroke-width="1.25" d="M362.29,-87.79C388.91,-80.04 416.5,-72 416.5,-72 416.5,-72 452.32,-54.59 482.51,-39.92" />
+      <polygon fill="#6544a5" stroke="#6544a5" stroke-width="1.25" points="488.46,-37.03 483.83,-42.58 485.55,-38.58 482.58,-40.02 482.53,-39.91 482.47,-39.8 485.44,-38.36 481.23,-37.24 488.46,-37.03 488.46,-37.03" />
+      <text text-anchor="middle" x="511" y="-58.5" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#6544a5">/spin · /backup · /wait</text>
+    </g>
+  </g>
+  <text x="39" y="1295.9599999999998" font-size="11.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">规划器在动作结果中返回路径，行为树将路径传给 FollowPath。</text>
+  <rect x="24" y="1319.9599999999998" width="852" height="363.32" rx="12" fill="#ffffff" stroke="#d3e0ea" />
+  <text x="39" y="1344.9599999999998" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">04</text>
+  <text x="68" y="1344.9599999999998" font-size="12" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">导航话题与速度指令</text>
+  <g id="04-graph0" class="graph" transform="translate(79.84 1356.96) scale(1.0000) scale(1 1) rotate(0) translate(2.16 296.16)">
+    <title>nav2</title>
+    <g id="04-node1" class="node">
+      <title>raw_global</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M219,-294C219,-294 12,-294 12,-294 6,-294 0,-288 0,-282 0,-282 0,-268 0,-268 0,-262 6,-256 12,-256 12,-256 219,-256 219,-256 225,-256 231,-262 231,-268 231,-268 231,-282 231,-282 231,-288 225,-294 219,-294" />
+      <text text-anchor="middle" x="115.5" y="-278.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/global_costmap</text>
+      <text text-anchor="middle" x="115.5" y="-265.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">costmap_raw + published_footprint</text>
+    </g>
+    <g id="04-node2" class="node">
+      <title>odom</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M334,-293C334,-293 277,-293 277,-293 271,-293 265,-287 265,-281 265,-281 265,-269 265,-269 265,-263 271,-257 277,-257 277,-257 334,-257 334,-257 340,-257 346,-263 346,-269 346,-269 346,-281 346,-281 346,-287 340,-293 334,-293" />
+      <text text-anchor="middle" x="305.5" y="-271.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/odometry</text>
+    </g>
+    <g id="04-node5" class="node">
+      <title>smoother</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M165.5,-231C165.5,-231 65.5,-231 65.5,-231 59.5,-231 53.5,-225 53.5,-219 53.5,-219 53.5,-207 53.5,-207 53.5,-201 59.5,-195 65.5,-195 65.5,-195 165.5,-195 165.5,-195 171.5,-195 177.5,-201 177.5,-207 177.5,-207 177.5,-219 177.5,-219 177.5,-225 171.5,-231 165.5,-231" />
+      <text text-anchor="middle" x="115.5" y="-209.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/smoother_server</text>
+    </g>
+    <g id="04-edge1" class="edge">
+      <title>raw_global-&gt;smoother</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M115.5,-256C115.5,-250.34 115.5,-244 115.5,-238" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="117.81,-237.77 115.5,-231.17 113.19,-237.77 117.81,-237.77" />
+    </g>
+    <g id="04-node3" class="node">
+      <title>missing_odom</title>
+      <path fill="#fff3df" stroke="#c58a4c" stroke-width="1.1" d="M459,-294C459,-294 392,-294 392,-294 386,-294 380,-288 380,-282 380,-282 380,-268 380,-268 380,-262 386,-256 392,-256 392,-256 459,-256 459,-256 465,-256 471,-262 471,-268 471,-268 471,-282 471,-282 471,-288 465,-294 459,-294" />
+      <text text-anchor="middle" x="425.5" y="-278.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/odom</text>
+      <text text-anchor="middle" x="425.5" y="-265.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">无匹配发布者</text>
+    </g>
+    <g id="04-node6" class="node">
+      <title>navigator</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M342,-231C342,-231 269,-231 269,-231 263,-231 257,-225 257,-219 257,-219 257,-207 257,-207 257,-201 263,-195 269,-195 269,-195 342,-195 342,-195 348,-195 354,-201 354,-207 354,-207 354,-219 354,-219 354,-225 348,-231 342,-231" />
+      <text text-anchor="middle" x="305.5" y="-209.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/bt_navigator</text>
+    </g>
+    <g id="04-edge2" class="edge">
+      <title>odom-&gt;navigator</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M305.5,-256.97C305.5,-251.06 305.5,-244.33 305.5,-237.98" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="307.81,-237.88 305.5,-231.28 303.19,-237.88 307.81,-237.88" />
+    </g>
+    <g id="04-node4" class="node">
+      <title>raw_local</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M724,-294C724,-294 517,-294 517,-294 511,-294 505,-288 505,-282 505,-282 505,-268 505,-268 505,-262 511,-256 517,-256 517,-256 724,-256 724,-256 730,-256 736,-262 736,-268 736,-268 736,-282 736,-282 736,-288 730,-294 724,-294" />
+      <text text-anchor="middle" x="620.5" y="-278.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/local_costmap</text>
+      <text text-anchor="middle" x="620.5" y="-265.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">costmap_raw + published_footprint</text>
+    </g>
+    <g id="04-node7" class="node">
+      <title>controller</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M507.5,-231C507.5,-231 407.5,-231 407.5,-231 401.5,-231 395.5,-225 395.5,-219 395.5,-219 395.5,-207 395.5,-207 395.5,-201 401.5,-195 407.5,-195 407.5,-195 507.5,-195 507.5,-195 513.5,-195 519.5,-201 519.5,-207 519.5,-207 519.5,-219 519.5,-219 519.5,-225 513.5,-231 507.5,-231" />
+      <text text-anchor="middle" x="457.5" y="-209.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/controller_server</text>
+    </g>
+    <g id="04-edge4" class="edge">
+      <title>missing_odom-&gt;controller</title>
+      <path fill="none" stroke="#a15216" stroke-width="1.25" stroke-dasharray="5,2" d="M435.1,-256C438.25,-250.1 441.79,-243.45 445.12,-237.22" />
+      <polygon fill="none" stroke="#a15216" stroke-width="1.25" points="447.28,-238.08 448.34,-231.17 443.2,-235.9 447.28,-238.08" />
+    </g>
+    <g id="04-node8" class="node">
+      <title>behaviors</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M656,-231C656,-231 561,-231 561,-231 555,-231 549,-225 549,-219 549,-219 549,-207 549,-207 549,-201 555,-195 561,-195 561,-195 656,-195 656,-195 662,-195 668,-201 668,-207 668,-207 668,-219 668,-219 668,-225 662,-231 656,-231" />
+      <text text-anchor="middle" x="608.5" y="-209.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/behavior_server</text>
+    </g>
+    <g id="04-edge3" class="edge">
+      <title>raw_local-&gt;behaviors</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M616.9,-256C615.77,-250.34 614.5,-244 613.3,-238" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="615.49,-237.18 611.93,-231.17 610.96,-238.09 615.49,-237.18" />
+    </g>
+    <g id="04-node9" class="node">
+      <title>commands</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M564.5,-170C564.5,-170 488.5,-170 488.5,-170 482.5,-170 476.5,-164 476.5,-158 476.5,-158 476.5,-146 476.5,-146 476.5,-140 482.5,-134 488.5,-134 488.5,-134 564.5,-134 564.5,-134 570.5,-134 576.5,-140 576.5,-146 576.5,-146 576.5,-158 576.5,-158 576.5,-164 570.5,-170 564.5,-170" />
+      <text text-anchor="middle" x="526.5" y="-148.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/cmd_vel_nav</text>
+    </g>
+    <g id="04-edge5" class="edge">
+      <title>controller-&gt;commands</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M477.46,-194.93C484.83,-188.63 493.29,-181.4 501.08,-174.73" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="502.83,-176.28 506.35,-170.23 499.83,-172.76 502.83,-176.28" />
+    </g>
+    <g id="04-edge6" class="edge">
+      <title>behaviors-&gt;commands</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M584.78,-194.93C575.69,-188.39 565.21,-180.85 555.66,-173.98" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="556.87,-172.01 550.16,-170.03 554.17,-175.76 556.87,-172.01" />
+    </g>
+    <g id="04-node10" class="node">
+      <title>velocity</title>
+      <path fill="#ffffff" stroke="#8ca8bd" stroke-width="1.1" d="M580.5,-109C580.5,-109 472.5,-109 472.5,-109 466.5,-109 460.5,-103 460.5,-97 460.5,-97 460.5,-83 460.5,-83 460.5,-77 466.5,-71 472.5,-71 472.5,-71 580.5,-71 580.5,-71 586.5,-71 592.5,-77 592.5,-83 592.5,-83 592.5,-97 592.5,-97 592.5,-103 586.5,-109 580.5,-109" />
+      <text text-anchor="middle" x="526.5" y="-93.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/velocity_smoother</text>
+      <text text-anchor="middle" x="526.5" y="-80.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">开环</text>
+    </g>
+    <g id="04-edge7" class="edge">
+      <title>commands-&gt;velocity</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M526.5,-133.97C526.5,-128.39 526.5,-122.07 526.5,-116.03" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="528.81,-115.72 526.5,-109.12 524.19,-115.72 528.81,-115.72" />
+    </g>
+    <g id="04-node11" class="node">
+      <title>driver</title>
+      <path fill="#edf0fa" stroke="#a0aad2" stroke-width="1.1" d="M548,-36C548,-36 505,-36 505,-36 499,-36 493,-30 493,-24 493,-24 493,-12 493,-12 493,-6 499,0 505,0 505,0 548,0 548,0 554,0 560,-6 560,-12 560,-12 560,-24 560,-24 560,-30 554,-36 548,-36" />
+      <text text-anchor="middle" x="526.5" y="-14.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">底盘驱动</text>
+    </g>
+    <g id="04-edge8" class="edge">
+      <title>velocity-&gt;driver</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M526.5,-70.97C526.5,-62.45 526.5,-52.16 526.5,-42.99" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="528.81,-42.84 526.5,-36.24 524.19,-42.84 528.81,-42.84" />
+      <text text-anchor="middle" x="549" y="-51" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#246989">/cmd_vel</text>
+    </g>
+  </g>
+  <text x="39" y="1671.2799999999997" font-size="11.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">两路速度指令进入同一个平滑器。开环平滑器不订阅里程计。</text>
+  <rect x="24" y="1695.2799999999997" width="852" height="405.32" rx="12" fill="#ffffff" stroke="#d3e0ea" />
+  <text x="39" y="1720.2799999999997" font-size="12" fill="#246989" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">05</text>
+  <text x="68" y="1720.2799999999997" font-size="12" fill="#14283a" font-weight="bold" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">启动与生命周期</text>
+  <g id="05-graph0" class="graph" transform="translate(164.59 1732.28) scale(1.0000) scale(1 1) rotate(0) translate(2.16 338.16)">
+    <title>nav2</title>
+    <g id="05-node1" class="node">
+      <title>inputs</title>
+      <path fill="#e8f4fb" stroke="#6eabc4" stroke-width="1.1" d="M197,-183C197,-183 12,-183 12,-183 6,-183 0,-177 0,-171 0,-171 0,-159 0,-159 0,-153 6,-147 12,-147 12,-147 197,-147 197,-147 203,-147 209,-153 209,-159 209,-159 209,-171 209,-171 209,-177 203,-183 197,-183" />
+      <text text-anchor="middle" x="104.5" y="-161.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/scan + /odometry + /map + TF</text>
+    </g>
+    <g id="05-node2" class="node">
+      <title>gate</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M148.5,-122C148.5,-122 60.5,-122 60.5,-122 54.5,-122 48.5,-116 48.5,-110 48.5,-110 48.5,-96 48.5,-96 48.5,-90 54.5,-84 60.5,-84 60.5,-84 148.5,-84 148.5,-84 154.5,-84 160.5,-90 160.5,-96 160.5,-96 160.5,-110 160.5,-110 160.5,-116 154.5,-122 148.5,-122" />
+      <text text-anchor="middle" x="104.5" y="-106.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/wait_for_inputs</text>
+      <text text-anchor="middle" x="104.5" y="-93.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">临时启动检查</text>
+    </g>
+    <g id="05-edge1" class="edge">
+      <title>inputs-&gt;gate</title>
+      <path fill="none" stroke="#246989" stroke-width="1.25" d="M104.5,-146.97C104.5,-141.39 104.5,-135.07 104.5,-129.03" />
+      <polygon fill="#246989" stroke="#246989" stroke-width="1.25" points="106.81,-128.72 104.5,-122.12 102.19,-128.72 106.81,-128.72" />
+    </g>
+    <g id="05-node3" class="node">
+      <title>servers</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M335.5,-38C335.5,-38 253.5,-38 253.5,-38 247.5,-38 241.5,-32 241.5,-26 241.5,-26 241.5,-12 241.5,-12 241.5,-6 247.5,0 253.5,0 253.5,0 335.5,0 335.5,0 341.5,0 347.5,-6 347.5,-12 347.5,-12 347.5,-26 347.5,-26 347.5,-32 341.5,-38 335.5,-38" />
+      <text text-anchor="middle" x="294.5" y="-22.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">7 个 Nav2 节点</text>
+      <text text-anchor="middle" x="294.5" y="-9.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">统一管理</text>
+    </g>
+    <g id="05-edge2" class="edge">
+      <title>gate-&gt;servers</title>
+      <path fill="none" stroke="#55647e" stroke-width="1.25" stroke-dasharray="1,5" d="M146.67,-83.8C176.16,-71.07 215.63,-54.04 246.36,-40.78" />
+      <polygon fill="#55647e" stroke="#55647e" stroke-width="1.25" points="247.63,-42.74 252.78,-38.01 245.8,-38.5 247.63,-42.74" />
+      <text text-anchor="middle" x="248" y="-64" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#55647e">检查通过后</text>
+      <text text-anchor="middle" x="248" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#55647e">启动 Nav2</text>
+    </g>
+    <g id="05-node4" class="node">
+      <title>lifecycle</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M382.5,-121C382.5,-121 206.5,-121 206.5,-121 200.5,-121 194.5,-115 194.5,-109 194.5,-109 194.5,-97 194.5,-97 194.5,-91 200.5,-85 206.5,-85 206.5,-85 382.5,-85 382.5,-85 388.5,-85 394.5,-91 394.5,-97 394.5,-97 394.5,-109 394.5,-109 394.5,-115 388.5,-121 382.5,-121" />
+      <text text-anchor="middle" x="294.5" y="-99.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/lifecycle_manager_navigation</text>
+    </g>
+    <g id="05-edge3" class="edge">
+      <title>lifecycle-&gt;servers</title>
+      <path fill="none" stroke="#475980" stroke-width="1.25" stroke-dasharray="5,2" d="M294.5,-84.61C294.5,-73.11 294.5,-57.84 294.5,-45.04" />
+      <polygon fill="#475980" stroke="#475980" stroke-width="1.25" points="294.5,-38.22 297.47,-44.82 294.63,-41.52 294.63,-44.82 294.5,-44.82 294.38,-44.82 294.38,-41.52 291.53,-44.82 294.5,-38.22 294.5,-38.22" />
+      <text text-anchor="middle" x="324" y="-64" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#475980">生命周期切换</text>
+      <text text-anchor="middle" x="324" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#475980">及 /bond</text>
+    </g>
+    <g id="05-node5" class="node">
+      <title>health</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M554.5,-122C554.5,-122 440.5,-122 440.5,-122 434.5,-122 428.5,-116 428.5,-110 428.5,-110 428.5,-96 428.5,-96 428.5,-90 434.5,-84 440.5,-84 440.5,-84 554.5,-84 554.5,-84 560.5,-84 566.5,-90 566.5,-96 566.5,-96 566.5,-110 566.5,-110 566.5,-116 560.5,-122 554.5,-122" />
+      <text text-anchor="middle" x="497.5" y="-106.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/wait_for_nav_ready</text>
+      <text text-anchor="middle" x="497.5" y="-93.4" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">临时激活检查</text>
+    </g>
+    <g id="05-edge4" class="edge">
+      <title>health-&gt;servers</title>
+      <path fill="none" stroke="#475980" stroke-width="1.25" stroke-dasharray="5,2" d="M452.7,-83.9C421.06,-71.12 378.61,-53.98 345.65,-40.66" />
+      <polygon fill="#475980" stroke="#475980" stroke-width="1.25" points="339.19,-38.05 346.42,-37.77 342.29,-39.17 345.35,-40.41 345.31,-40.52 345.26,-40.64 342.2,-39.4 344.19,-43.28 339.19,-38.05 339.19,-38.05" />
+      <text text-anchor="middle" x="449" y="-64" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#475980">查询每个节点</text>
+      <text text-anchor="middle" x="449" y="-53" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#475980">/get_state</text>
+    </g>
+    <g id="05-node6" class="node">
+      <title>localization</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M195,-336C195,-336 14,-336 14,-336 8,-336 2,-330 2,-324 2,-324 2,-312 2,-312 2,-306 8,-300 14,-300 14,-300 195,-300 195,-300 201,-300 207,-306 207,-312 207,-312 207,-324 207,-324 207,-330 201,-336 195,-336" />
+      <text text-anchor="middle" x="104.5" y="-314.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/lifecycle_manager_localization</text>
+    </g>
+    <g id="05-node7" class="node">
+      <title>localizers</title>
+      <path fill="#eef1f7" stroke="#9aa8bf" stroke-width="1.1" d="M164.5,-265C164.5,-265 44.5,-265 44.5,-265 38.5,-265 32.5,-259 32.5,-253 32.5,-253 32.5,-241 32.5,-241 32.5,-235 38.5,-229 44.5,-229 44.5,-229 164.5,-229 164.5,-229 170.5,-229 176.5,-235 176.5,-241 176.5,-241 176.5,-253 176.5,-253 176.5,-259 170.5,-265 164.5,-265" />
+      <text text-anchor="middle" x="104.5" y="-243.9" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="12.00" fill="#14283a">/map_server + /amcl</text>
+    </g>
+    <g id="05-edge7" class="edge">
+      <title>localization-&gt;localizers</title>
+      <path fill="none" stroke="#475980" stroke-width="1.25" stroke-dasharray="5,2" d="M104.5,-299.94C104.5,-291.55 104.5,-281.28 104.5,-272.1" />
+      <polygon fill="#475980" stroke="#475980" stroke-width="1.25" points="104.5,-265.34 107.47,-271.94 104.63,-268.64 104.63,-271.94 104.5,-271.94 104.38,-271.94 104.38,-268.64 101.53,-271.94 104.5,-265.34 104.5,-265.34" />
+      <text text-anchor="middle" x="154.5" y="-280" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#475980">生命周期切换 + /bond</text>
+    </g>
+    <g id="05-edge8" class="edge">
+      <title>localizers-&gt;inputs</title>
+      <path fill="none" stroke="#55647e" stroke-width="1.25" stroke-dasharray="1,5" d="M104.5,-228.64C104.5,-217.24 104.5,-202.18 104.5,-189.69" />
+      <polygon fill="#55647e" stroke="#55647e" stroke-width="1.25" points="106.81,-189.65 104.5,-183.05 102.19,-189.65 106.81,-189.65" />
+      <text text-anchor="middle" x="144" y="-209" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#55647e">在导航启动检查前</text>
+      <text text-anchor="middle" x="144" y="-198" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif" font-size="10.00" fill="#55647e">完成激活</text>
+    </g>
+  </g>
+  <text x="39" y="2088.6" font-size="11.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">导航和代价地图通过 TF 获取机器人位姿。启动检查确认坐标系之间的变换链连通。</text>
+  <text x="24" y="2119.6" font-size="10.5" fill="#456074" font-weight="normal" font-family="DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, PingFang SC, Microsoft YaHei, AR PL UMing CN, sans-serif">单机器人配置 · 根命名空间 · 外部里程计。紫色虚线表示可选动作。</text>
+</svg>

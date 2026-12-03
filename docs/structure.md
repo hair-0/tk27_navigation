@@ -151,7 +151,7 @@ The [README maps](../README.md#ros-2-node-communication) show each mode separate
 
 The diagram labels observed topic names. In this profile, the costmap scan subscriptions and controller odometry subscription do not match the scan and odometry publishers. See the [live graph checks](VALIDATION.md#inspect-the-live-ros-graph) for the exact endpoints. The open-loop velocity smoother does not subscribe to odometry.
 
-To regenerate the SVGs after a topology change, install Graphviz and run this from the repository root:
+To regenerate the English and Simplified Chinese SVGs after a topology change, install Graphviz and a Simplified Chinese font such as Noto Sans CJK SC (`fonts-noto-cjk` on Ubuntu). Then run this from the repository root:
 
 ```bash
 python3 docs/diagrams/render_nav2_graphs.py

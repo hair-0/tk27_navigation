@@ -44,21 +44,21 @@ ros2 launch tracer_base tracer_mini_base.launch.py
 
 ## ROS 2 节点通信图
 
-下图沿用英文 README 的 SVG，展示单机器人在根命名空间、使用激光里程计时的主要话题、动作、服务、TF 和启动依赖。Action 箭头从客户端指向服务端。
+下图展示单机器人在根命名空间、使用激光里程计时的主要话题、动作、服务、TF 和启动依赖。动作箭头从客户端指向服务端。节点名、话题名和坐标系名称保留原样，方便对照实机输出。
 
 **默认配置中已观察到的话题不匹配。** 扫描节点发布 `/scan`，而两个代价地图分别订阅 `/local_costmap/scan` 和 `/global_costmap/scan`。里程计适配器发布 `/odometry`，而控制器订阅 `/odom`。启动检查通过不代表这三条下游订阅已连通。 [检查实际运行的 ROS 图（英文）](docs/VALIDATION.md#inspect-the-live-ros-graph)
 
 ### 在线 SLAM
 
-![在线建图模式的 ROS 2 通信图](docs/diagrams/nav2-slam.svg)
+![在线建图模式的 ROS 2 通信图](docs/diagrams/nav2-slam.zh-CN.svg)
 
 ### 已有地图定位
 
-![已有地图定位模式的 ROS 2 通信图](docs/diagrams/nav2-mapped.svg)
+![已有地图定位模式的 ROS 2 通信图](docs/diagrams/nav2-mapped.zh-CN.svg)
 
 ### 无图导航
 
-![无图导航模式的 ROS 2 通信图](docs/diagrams/nav2-mapless.svg)
+![无图导航模式的 ROS 2 通信图](docs/diagrams/nav2-mapless.zh-CN.svg)
 
 ## 保存与续建
 
