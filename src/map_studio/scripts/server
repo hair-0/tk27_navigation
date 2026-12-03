@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_python="${TK27_SLAM_ROOT:-$PWD}/.venv/map-studio/bin/python"
+if [[ ! -x "$project_python" ]]; then
+    project_python=python3
+fi
+exec "${MAP_STUDIO_PYTHON:-$project_python}" -m map_studio.server "$@"
